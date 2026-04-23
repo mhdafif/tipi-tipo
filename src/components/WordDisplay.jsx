@@ -1,5 +1,5 @@
 // src/components/WordDisplay.jsx
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, memo } from 'react'
 import { Caret } from './Caret'
 
 const STATE_CLASS = {
@@ -9,40 +9,49 @@ const STATE_CLASS = {
   'locked-error':   'text-red-500 underline decoration-red-800 underline-offset-4',
 }
 
-function WordChar({ expected, typed, isActive, charIndex, inputLength }) {
-  if (!isActive) return <span>{expected}</span>
-  if (charIndex < inputLength) {
-    const isCorrect = typed === expected
-    return <span className={isCorrect ? 'text-orange-400' : 'text-red-400'}>{expected}</span>
-  }
-  return <span className="text-zinc-600">{expected}</span>
-}
+// Memoized locked/pending word — never re-renders unless state changes
+const StaticWord = memo(function StaticWord({ word, state }) {
+  return (
+    <>
+      {word.split('').map((char, ci) => (
+        <span key={ci}>{char}</span>
+      ))}
+    </>
+  )
+})
 
 function ActiveWord({ word, currentInput }) {
   const chars = word.split('')
-  const caretPos = currentInput.length // caret goes BEFORE chars[caretPos]
+  const caretPos = currentInput.length
   const nodes = []
 
+  // Render chars up to word length, with caret inserted at caretPos
   for (let ci = 0; ci < chars.length; ci++) {
-    // Insert caret before the char at caretPos
-    if (ci === caretPos) {
-      nodes.push(<Caret key="caret" />)
+    if (ci === caretPos) nodes.push(<Caret key="caret" />)
+    const typed = currentInput[ci]
+    if (ci < caretPos) {
+      const isCorrect = typed === chars[ci]
+      nodes.push(
+        <span key={ci} className={isCorrect ? 'text-orange-400' : 'text-red-400'}>
+          {chars[ci]}
+        </span>
+      )
+    } else {
+      nodes.push(<span key={ci} className="text-zinc-600">{chars[ci]}</span>)
     }
-    nodes.push(
-      <WordChar
-        key={ci}
-        expected={chars[ci]}
-        typed={currentInput[ci]}
-        isActive={true}
-        charIndex={ci}
-        inputLength={caretPos}
-      />
-    )
   }
-  // Caret at the end (all chars typed)
-  if (caretPos >= chars.length) {
-    nodes.push(<Caret key="caret" />)
+
+  // Overflow chars typed beyond the word length — shown in red
+  if (caretPos > chars.length) {
+    for (let ci = chars.length; ci < caretPos; ci++) {
+      nodes.push(
+        <span key={`ov-${ci}`} className="text-red-400">{currentInput[ci]}</span>
+      )
+    }
   }
+
+  // Caret at end
+  if (caretPos >= chars.length) nodes.push(<Caret key="caret" />)
 
   return <>{nodes}</>
 }
@@ -52,9 +61,8 @@ export function WordDisplay({ words, wordStates, currentInput, currentIndex }) {
   const wordRefs = useRef([])
   const lineHeightRef = useRef(null)
   const [rowOffset, setRowOffset] = useState(0)
-  const [clipHeight, setClipHeight] = useState(132) // 3 * 44px fallback
+  const [clipHeight, setClipHeight] = useState(132)
 
-  // Recompute row offset whenever active word changes
   useEffect(() => {
     if (!containerRef.current) return
     const activeEl = wordRefs.current[currentIndex]
@@ -62,7 +70,6 @@ export function WordDisplay({ words, wordStates, currentInput, currentIndex }) {
 
     const containerRect = containerRef.current.getBoundingClientRect()
 
-    // Measure line height from pair of words on different rows
     if (!lineHeightRef.current) {
       for (let i = 1; i < wordRefs.current.length; i++) {
         const a = wordRefs.current[0]?.getBoundingClientRect()
@@ -79,11 +86,9 @@ export function WordDisplay({ words, wordStates, currentInput, currentIndex }) {
     setClipHeight(3 * lh)
     const activeTop = activeEl.getBoundingClientRect().top - containerRect.top
     const activeRow = Math.round(activeTop / lh)
-    // Keep active row in position 1 (middle of 3)
     setRowOffset(Math.max(0, activeRow - 1) * lh)
   }, [currentIndex, words])
 
-  // Reset when word list changes (new test)
   useEffect(() => {
     lineHeightRef.current = null
     setRowOffset(0)
@@ -107,16 +112,7 @@ export function WordDisplay({ words, wordStates, currentInput, currentIndex }) {
             >
               {isActive
                 ? <ActiveWord word={word} currentInput={currentInput} />
-                : word.split('').map((char, ci) => (
-                    <WordChar
-                      key={ci}
-                      expected={char}
-                      typed={undefined}
-                      isActive={false}
-                      charIndex={ci}
-                      inputLength={0}
-                    />
-                  ))
+                : <StaticWord word={word} state={state} />
               }
             </span>
           )
