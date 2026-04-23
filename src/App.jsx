@@ -1,121 +1,146 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+// src/App.jsx
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { Header } from './components/Header'
+import { TypingArena } from './components/TypingArena'
+import { ResultsScreen } from './components/ResultsScreen'
+import { Footer } from './components/Footer'
+import { useTypingEngine } from './hooks/useTypingEngine'
+import { useTimer } from './hooks/useTimer'
+import { useMousePause } from './hooks/useMousePause'
+import { generateWords } from './utils/generateWords'
+import { calcStats } from './utils/calcStats'
 
-function App() {
-  const [count, setCount] = useState(0)
+const TIME_WORD_BUFFER = 200
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function getInitialWords(mode, duration) {
+  return mode === 'time'
+    ? generateWords(TIME_WORD_BUFFER)
+    : generateWords(duration)
 }
 
-export default App
+export default function App() {
+  const [view, setView] = useState('typing') // 'typing' | 'results'
+  const [mode, setMode] = useState('time')
+  const [duration, setDuration] = useState(30)
+  const [isPaused, setIsPaused] = useState(false)
+  const [testResult, setTestResult] = useState(null)
+  const [words, setWords] = useState(() => getInitialWords('time', 30))
+
+  const handleTestEnd = useCallback((result) => {
+    setTestResult(result)
+    setView('results')
+  }, [])
+
+  const elapsedRef = useRef(0)
+  const getElapsed = useCallback(() => elapsedRef.current, [])
+
+  const engine = useTypingEngine({
+    words,
+    mode,
+    isPaused,
+    getElapsed,
+    duration,
+    onTestEnd: handleTestEnd,
+  })
+
+  const { elapsed, remaining } = useTimer({
+    mode,
+    duration,
+    isRunning: engine.phase === 'running',
+    isPaused,
+    onEnd: () => engine.endTest(),
+  })
+
+  // Sync elapsed to ref so engine hooks can read it without stale closure
+  useEffect(() => {
+    elapsedRef.current = elapsed
+  }, [elapsed])
+
+  // Record WPM snapshot each second
+  useEffect(() => {
+    if (engine.phase === 'running' && !isPaused) {
+      engine.recordWpmSnapshot()
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [elapsed])
+
+  useMousePause({ phase: engine.phase, setIsPaused })
+
+  // Compute live stats
+  const { wpm, accuracy } = calcStats(engine.correctChars, engine.totalTypedChars, elapsed || 1)
+  const timeDisplay = mode === 'time' ? `${remaining}s` : `${elapsed}s`
+
+  const handleReset = useCallback((newWords) => {
+    setIsPaused(false)
+    engine.reset(newWords || words)
+  }, [engine, words])
+
+  const handleRetry = useCallback(() => {
+    setView('typing')
+    handleReset(words)
+  }, [words, handleReset])
+
+  const handleNew = useCallback(() => {
+    const newWords = getInitialWords(mode, duration)
+    setWords(newWords)
+    setView('typing')
+    handleReset(newWords)
+  }, [mode, duration, handleReset])
+
+  const handleModeChange = (newMode) => {
+    setMode(newMode)
+    const newDur = newMode === 'time' ? 30 : 25
+    setDuration(newDur)
+    const newWords = getInitialWords(newMode, newDur)
+    setWords(newWords)
+    setView('typing')
+    setIsPaused(false)
+    engine.reset(newWords)
+  }
+
+  const handleDurationChange = (newDur) => {
+    setDuration(newDur)
+    const newWords = getInitialWords(mode, newDur)
+    setWords(newWords)
+    setView('typing')
+    setIsPaused(false)
+    engine.reset(newWords)
+  }
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-300 hud-grid flex flex-col">
+      <Header
+        mode={mode}
+        duration={duration}
+        onModeChange={handleModeChange}
+        onDurationChange={handleDurationChange}
+        disabled={engine.phase === 'running'}
+      />
+      <main className="flex-1 flex flex-col justify-center py-8">
+        {view === 'typing' ? (
+          <TypingArena
+            words={words}
+            wordStates={engine.wordStates}
+            currentInput={engine.currentInput}
+            currentIndex={engine.currentIndex}
+            isPaused={isPaused}
+            setIsPaused={setIsPaused}
+            handleKeyDown={engine.handleKeyDown}
+            onTabReset={handleRetry}
+            wpm={wpm}
+            accuracy={accuracy}
+            timeDisplay={timeDisplay}
+            mode={mode}
+          />
+        ) : (
+          <ResultsScreen
+            result={testResult}
+            onRetry={handleRetry}
+            onNew={handleNew}
+          />
+        )}
+      </main>
+      <Footer />
+    </div>
+  )
+}
