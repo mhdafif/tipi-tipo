@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CYBERTYPE App — Design Overview v2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  body { background: #09090b; color: #d4d4d8; font-family: 'Inter', sans-serif; }
+  h1,h2,h3 { font-family: 'Space Grotesk', sans-serif; }
+  code, .mono { font-family: 'JetBrains Mono', monospace; }
+  .glow { text-shadow: 0 0 10px rgba(234,88,12,0.6); }
+  .card { background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; }
+  .badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 8px; border-radius: 4px; border: 1px solid; }
+  .badge-orange { color: #f97316; border-color: #7c2d12; background: rgba(234,88,12,0.08); }
+  .badge-zinc { color: #71717a; border-color: #3f3f46; background: rgba(39,39,42,0.5); }
+  .badge-red { color: #f87171; border-color: #7f1d1d; background: rgba(239,68,68,0.08); }
+  .badge-green { color: #4ade80; border-color: #14532d; background: rgba(74,222,128,0.08); }
+  .section-title { color: #f97316; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 8px; }
+  .divider { border: none; border-top: 1px solid #27272a; margin: 28px 0; }
+  .file-tree { background: #09090b; border: 1px solid #27272a; border-radius: 8px; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 2; }
+  .file-tree .dir { color: #f97316; }
+  .file-tree .file { color: #a1a1aa; }
+  .file-tree .comment { color: #3f3f46; }
+  .component-box { border: 1px solid #27272a; border-radius: 8px; padding: 12px 16px; background: #09090b; }
+  .arrow { color: #f97316; }
+  .screen-mockup { border: 1px solid #3f3f46; border-radius: 12px; overflow: hidden; }
+  .screen-mockup .topbar { background: rgba(9,9,11,0.9); border-bottom: 1px solid rgba(124,45,18,0.3); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .screen-mockup .body { background: #09090b; padding: 20px; }
+  .hud-grid { background-image: radial-gradient(circle, rgba(234,88,12,0.06) 1px, transparent 1px); background-size: 28px 28px; }
+  .stat-card { background: rgba(24,24,27,0.7); border: 1px solid #27272a; border-radius: 10px; padding: 12px; }
+  .typing-area { background: rgba(24,24,27,0.4); border: 1px solid rgba(39,39,42,0.6); border-radius: 14px; padding: 28px; min-height: 120px; position: relative; }
+  .caret-demo { display: inline-block; width: 2px; height: 1.1em; background: #f97316; box-shadow: 0 0 6px #f97316; animation: blink 1s infinite steps(2); vertical-align: text-bottom; }
+  @keyframes blink { 0%{opacity:1} 100%{opacity:0} }
+  .progress-bar-track { height: 3px; background: #18181b; border-radius: 2px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #ea580c; box-shadow: 0 0 8px rgba(234,88,12,0.7); }
+  /* Line chart demo */
+  .chart-area { position: relative; height: 100px; background: #09090b; border: 1px solid #27272a; border-radius: 10px; padding: 12px; overflow: hidden; }
+  .chart-line { fill: none; stroke: #f97316; stroke-width: 2; }
+  .chart-area-fill { fill: url(#chartGrad); }
+  .chart-dot { fill: #f97316; filter: drop-shadow(0 0 4px rgba(249,115,22,0.8)); }
+  .tooltip-demo { background: #18181b; border: 1px solid rgba(234,88,12,0.4); border-radius: 8px; padding: 8px 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; position: absolute; top: 10px; left: 55%; pointer-events: none; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+  .locked-word { color: #f97316; text-shadow: 0 0 6px rgba(234,88,12,0.3); cursor: default; }
+  .locked-error { color: #ef4444; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(239,68,68,0.5); cursor: default; }
+  .current-word { color: #e4e4e7; }
+  .pending-word { color: #3f3f46; }
+  .lock-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(39,39,42,0.8); border: 1px solid #3f3f46; border-radius: 4px; padding: 1px 6px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #52525b; }
+</style>
+</head>
+<body class="min-h-screen p-8 max-w-5xl mx-auto">
+
+  <!-- Title -->
+  <div style="margin-bottom:32px;">
+    <div class="section-title">App Design Document — v2</div>
+    <h1 style="font-size:2rem; font-weight:900; color:#f97316;" class="glow">CYBERTYPE</h1>
+    <p style="color:#71717a; font-family:'JetBrains Mono',monospace; font-size:12px; margin-top:4px;">React + Vite · Single Page · Cyberpunk Theme</p>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 1: TECH STACK -->
+  <div class="section-title">1 — Tech Stack</div>
+  <div class="card">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <div>
+        <div style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:8px;">Core</div>
+        <ul style="list-style:none; padding:0; margin:0; font-size:13px; color:#a1a1aa; line-height:2;">
+          <li><span class="badge badge-orange">React 18</span> &nbsp; UI framework</li>
+          <li><span class="badge badge-orange">Vite</span> &nbsp; Build tool + dev server</li>
+          <li><span class="badge badge-orange">Tailwind CSS</span> &nbsp; Styling</li>
+        </ul>
+      </div>
+      <div>
+        <div style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:8px;">Libraries</div>
+        <ul style="list-style:none; padding:0; margin:0; font-size:13px; color:#a1a1aa; line-height:2;">
+          <li><span class="badge badge-zinc">Recharts</span> &nbsp; WPM line chart on results</li>
+          <li><span class="badge badge-zinc">Google Fonts</span> &nbsp; JetBrains Mono, Space Grotesk, Inter</li>
+          <li><span class="badge badge-zinc">Material Symbols</span> &nbsp; Icons</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 2: FILE STRUCTURE -->
+  <div class="section-title">2 — Project File Structure</div>
+  <div class="card">
+    <div class="file-tree">
+      <div><span class="dir">src/</span></div>
+      <div>&nbsp;&nbsp;<span class="dir">components/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">Header.jsx</span> <span class="comment">— logo + mode selector</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">ModeSelector.jsx</span> <span class="comment">— time/word toggle + duration picker</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">TypingArena.jsx</span> <span class="comment">— typing box + hidden input focus trap</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">WordDisplay.jsx</span> <span class="comment">— renders words: locked-correct / locked-error / active / pending</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">Caret.jsx</span> <span class="comment">— blinking orange cursor positioned on active char</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">LiveStats.jsx</span> <span class="comment">— live WPM + accuracy strip above typing area</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">ResultsScreen.jsx</span> <span class="comment">— shown after test ends</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">WpmLineChart.jsx</span> <span class="comment">— Recharts LineChart with custom hover tooltip</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">Footer.jsx</span> <span class="comment">— minimal footer</span></div>
+      <div>&nbsp;&nbsp;<span class="dir">hooks/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">useTypingEngine.js</span> <span class="comment">— typing logic + word-lock on space</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">useTimer.js</span> <span class="comment">— countdown / count-up timer</span></div>
+      <div>&nbsp;&nbsp;<span class="dir">utils/</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">wordList.js</span> <span class="comment">— ~1000 common English words array</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">generateWords.js</span> <span class="comment">— shuffles + picks N words for a test</span></div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file">calcStats.js</span> <span class="comment">— WPM and accuracy calculation functions</span></div>
+      <div>&nbsp;&nbsp;<span class="file">App.jsx</span> <span class="comment">— view state: 'typing' | 'results'</span></div>
+      <div>&nbsp;&nbsp;<span class="file">main.jsx</span></div>
+      <div>&nbsp;&nbsp;<span class="file">index.css</span> <span class="comment">— Tailwind base + glow/caret/grid custom styles</span></div>
+      <div><span class="file">tailwind.config.js</span></div>
+      <div><span class="file">vite.config.js</span></div>
+      <div><span class="file">index.html</span></div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 3: APP STATE -->
+  <div class="section-title">3 — App State & Data Flow</div>
+  <div class="card">
+    <p style="font-size:13px; color:#a1a1aa; margin-bottom:16px;">All state lives in <code style="color:#f97316;">App.jsx</code> and is passed down as props. No global store needed.</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px;">
+      <div class="component-box">
+        <div style="color:#f97316; font-weight:700; margin-bottom:8px; font-family:'JetBrains Mono',monospace;">App.jsx state</div>
+        <div style="color:#a1a1aa; line-height:1.9;">
+          <div><code style="color:#fb923c;">view</code> — <span class="badge badge-zinc">'typing'</span> <span class="badge badge-zinc">'results'</span></div>
+          <div><code style="color:#fb923c;">mode</code> — <span class="badge badge-zinc">'time'</span> <span class="badge badge-zinc">'words'</span></div>
+          <div><code style="color:#fb923c;">duration</code> — 15/30/60 or 10/25/50/100</div>
+          <div><code style="color:#fb923c;">testResult</code> — object passed to ResultsScreen</div>
+        </div>
+      </div>
+      <div class="component-box">
+        <div style="color:#f97316; font-weight:700; margin-bottom:8px; font-family:'JetBrains Mono',monospace;">testResult object</div>
+        <div style="color:#a1a1aa; line-height:1.9; font-family:'JetBrains Mono',monospace; font-size:11px;">
+          <div>wpm: <span style="color:#fb923c;">number</span></div>
+          <div>accuracy: <span style="color:#fb923c;">number</span> (%)</div>
+          <div>errors: <span style="color:#fb923c;">number</span></div>
+          <div>rawWpm: <span style="color:#fb923c;">number</span></div>
+          <div>duration: <span style="color:#fb923c;">number</span> (seconds elapsed)</div>
+          <div>wpmHistory: <span style="color:#fb923c;">Array&lt;{second, wpm}&gt;</span></div>
+          <div>mode: <span style="color:#fb923c;">'time' | 'words'</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px; font-size:13px; color:#71717a;">
+      <span class="arrow">→</span> Test ends → <code style="color:#f97316;">setTestResult(result)</code> + <code style="color:#f97316;">setView('results')</code><br/>
+      <span class="arrow">→</span> Retry/New → <code style="color:#f97316;">setView('typing')</code> and reset engine state
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 4: WORD LOCK BEHAVIOR (NEW) -->
+  <div class="section-title">4 — Word Lock Behavior ★ New</div>
+  <div class="card">
+    <p style="font-size:13px; color:#a1a1aa; margin-bottom:16px;">
+      Once the user presses <strong style="color:#d4d4d8;">Space</strong>, the current word is committed and <strong style="color:#f97316;">locked</strong>. 
+      The cursor advances to the next word. Backspace cannot reach locked words.
+    </p>
+
+    <!-- Word state diagram -->
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:20px; font-family:'JetBrains Mono',monospace; font-size:12px;">
+      <div style="text-align:center;">
+        <div style="border:1px solid #3f3f46; border-radius:6px; padding:6px 12px; color:#3f3f46;">pending</div>
+        <div style="font-size:9px; color:#27272a; margin-top:4px;">not yet reached</div>
+      </div>
+      <div style="color:#f97316; font-size:16px;">→</div>
+      <div style="text-align:center;">
+        <div style="border:1px solid #52525b; border-radius:6px; padding:6px 12px; color:#e4e4e7; background:rgba(39,39,42,0.4);">active</div>
+        <div style="font-size:9px; color:#52525b; margin-top:4px;">currently typing</div>
+      </div>
+      <div style="color:#f97316; font-size:16px;">→ Space →</div>
+      <div style="text-align:center;">
+        <div style="border:1px solid rgba(234,88,12,0.4); border-radius:6px; padding:6px 12px; color:#f97316; background:rgba(234,88,12,0.08); text-shadow:0 0 6px rgba(234,88,12,0.3);">locked-correct</div>
+        <div style="font-size:9px; color:#52525b; margin-top:4px;">all chars matched</div>
+      </div>
+      <div style="color:#f97316; font-size:12px;">or</div>
+      <div style="text-align:center;">
+        <div style="border:1px solid rgba(239,68,68,0.4); border-radius:6px; padding:6px 12px; color:#f87171; background:rgba(239,68,68,0.08); text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(239,68,68,0.5);">locked-error</div>
+        <div style="font-size:9px; color:#52525b; margin-top:4px;">any char mismatched</div>
+      </div>
+    </div>
+
+    <!-- Backspace rules table -->
+    <div style="font-size:13px; font-weight:600; color:#d4d4d8; margin-bottom:10px;">Backspace Rules</div>
+    <div style="border:1px solid #27272a; border-radius:8px; overflow:hidden; font-size:12px; font-family:'JetBrains Mono',monospace;">
+      <div style="display:grid; grid-template-columns:1fr 2fr; background:#18181b; border-bottom:1px solid #27272a;">
+        <div style="padding:8px 12px; color:#71717a; font-size:10px; text-transform:uppercase; letter-spacing:0.1em;">Situation</div>
+        <div style="padding:8px 12px; color:#71717a; font-size:10px; text-transform:uppercase; letter-spacing:0.1em;">Result</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 2fr; border-bottom:1px solid #27272a;">
+        <div style="padding:8px 12px; color:#a1a1aa;">Cursor in middle of word</div>
+        <div style="padding:8px 12px; color:#4ade80;">✓ Delete last typed char in current word</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 2fr; border-bottom:1px solid #27272a;">
+        <div style="padding:8px 12px; color:#a1a1aa;">Cursor at start of word (nothing typed yet)</div>
+        <div style="padding:8px 12px; color:#f87171;">✗ Blocked — cannot go back to previous word</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 2fr;">
+        <div style="padding:8px 12px; color:#a1a1aa;">Previous word is locked (correct or error)</div>
+        <div style="padding:8px 12px; color:#f87171;">✗ Blocked — locked words are immutable</div>
+      </div>
+    </div>
+
+    <!-- Code logic note -->
+    <div style="margin-top:16px; background:#09090b; border-radius:8px; padding:14px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#71717a; line-height:1.8;">
+      <div style="color:#3f3f46;">// In useTypingEngine — handleKeyDown</div>
+      <div><span style="color:#f97316;">if</span> (key === <span style="color:#a3e635;">' '</span>) {</div>
+      <div>&nbsp;&nbsp;lockCurrentWord()  <span style="color:#3f3f46;">// commit word state → 'locked-correct' or 'locked-error'</span></div>
+      <div>&nbsp;&nbsp;advanceToNextWord()</div>
+      <div>}</div>
+      <div><span style="color:#f97316;">if</span> (key === <span style="color:#a3e635;">'Backspace'</span>) {</div>
+      <div>&nbsp;&nbsp;<span style="color:#f97316;">if</span> (currentWordInput.length === <span style="color:#fb923c;">0</span>) <span style="color:#f97316;">return</span>  <span style="color:#3f3f46;">// blocked at word boundary</span></div>
+      <div>&nbsp;&nbsp;deleteLastChar()  <span style="color:#3f3f46;">// only within current word</span></div>
+      <div>}</div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 5: TYPING ENGINE LOGIC -->
+  <div class="section-title">5 — Typing Engine (useTypingEngine.js)</div>
+  <div class="card">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px;">
+      <div>
+        <div style="color:#d4d4d8; font-weight:600; margin-bottom:8px;">Inputs</div>
+        <ul style="color:#a1a1aa; padding-left:16px; line-height:2;">
+          <li>Words array to type</li>
+          <li>Mode: <code style="color:#fb923c;">'time'</code> or <code style="color:#fb923c;">'words'</code></li>
+          <li>Duration setting</li>
+          <li>KeyDown events via hidden input</li>
+        </ul>
+      </div>
+      <div>
+        <div style="color:#d4d4d8; font-weight:600; margin-bottom:8px;">Outputs</div>
+        <ul style="color:#a1a1aa; padding-left:16px; line-height:2;">
+          <li>Per-word status array</li>
+          <li>Current word index + typed input string</li>
+          <li>Live WPM + accuracy</li>
+          <li>wpmHistory (per-second snapshots)</li>
+          <li>Test phase: <code style="color:#fb923c;">idle | running | finished</code></li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:16px; background:#09090b; border-radius:8px; padding:14px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#71717a; line-height:1.8;">
+      <div style="color:#3f3f46;">// WPM formula</div>
+      <div><span style="color:#f97316;">wpm</span> = (correctChars / 5) / (elapsedSeconds / 60)</div>
+      <div style="color:#3f3f46; margin-top:6px;">// Accuracy formula</div>
+      <div><span style="color:#f97316;">accuracy</span> = (correctChars / totalTypedChars) × 100</div>
+      <div style="color:#3f3f46; margin-top:6px;">// wpmHistory — used for line chart</div>
+      <div><span style="color:#f97316;">every second</span>: wpmHistory.push({ second: t, wpm: currentWpm })</div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 6: SCREEN MOCKUPS -->
+  <div class="section-title">6 — Screen Mockups</div>
+
+  <!-- Typing Test Screen -->
+  <div style="margin-bottom:12px; font-size:13px; color:#d4d4d8; font-weight:600;">Typing Test Screen — with word-lock visual</div>
+  <div class="screen-mockup" style="margin-bottom:24px;">
+    <div class="topbar hud-grid">
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:900; color:#ea580c; font-size:16px; text-shadow:0 0 8px rgba(234,88,12,0.5);">CYBERTYPE</span>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#f97316; border:1px solid #7c2d12; background:rgba(234,88,12,0.08); padding:2px 8px; border-radius:4px;">TIME &nbsp; 15 · 30 · <u>60</u></span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#71717a; border:1px solid #3f3f46; background:rgba(39,39,42,0.4); padding:2px 8px; border-radius:4px;">WORDS &nbsp; 10 · 25 · 50 · 100</span>
+      </div>
+    </div>
+    <div class="body hud-grid">
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;">
+        <div class="stat-card">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b; text-transform:uppercase; letter-spacing:0.1em;">WPM</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:#f97316; text-shadow:0 0 8px rgba(234,88,12,0.4);">92</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b; text-transform:uppercase; letter-spacing:0.1em;">Accuracy</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:#f97316; text-shadow:0 0 8px rgba(234,88,12,0.4);">97%</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b; text-transform:uppercase; letter-spacing:0.1em;">Time Left</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; color:#f97316; text-shadow:0 0 8px rgba(234,88,12,0.4);">24s</div>
+        </div>
+      </div>
+      <div class="typing-area">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:18px; line-height:1.9; letter-spacing:0.04em; user-select:none; display:flex; flex-wrap:wrap; gap:0.5em; align-items:baseline;">
+          <!-- locked correct -->
+          <span class="locked-word" title="locked — correct">the</span>
+          <span class="locked-word" title="locked — correct">quick</span>
+          <!-- locked error -->
+          <span class="locked-error" title="locked — error">broown</span>
+          <!-- active word with caret -->
+          <span style="color:#e4e4e7;">fo<span class="caret-demo"></span>x</span>
+          <!-- pending -->
+          <span class="pending-word">jumps</span>
+          <span class="pending-word">over</span>
+          <span class="pending-word">the</span>
+          <span class="pending-word">lazy</span>
+          <span class="pending-word">dog</span>
+        </div>
+        <!-- word lock legend -->
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#f97316;">■ locked-correct</span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#ef4444;">■ locked-error</span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#e4e4e7;">■ active</span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#3f3f46;">■ pending</span>
+          <span class="lock-badge">🔒 backspace blocked at word boundary</span>
+        </div>
+        <div class="progress-bar-track" style="position:absolute; bottom:0; left:0; right:0; border-radius:0 0 14px 14px;">
+          <div class="progress-bar-fill" style="width:40%;"></div>
+        </div>
+      </div>
+      <div style="text-align:right; font-family:'JetBrains Mono',monospace; font-size:9px; color:#3f3f46; margin-top:8px; text-transform:uppercase; letter-spacing:0.1em;">Press <span style="color:#52525b;">Tab</span> to restart &nbsp;·&nbsp; <span style="color:#52525b;">Esc</span> to reset</div>
+    </div>
+  </div>
+
+  <!-- Results Screen -->
+  <div style="margin-bottom:12px; font-size:13px; color:#d4d4d8; font-weight:600;">Results Screen — with LineChart + hover tooltip</div>
+  <div class="screen-mockup">
+    <div class="topbar">
+      <span style="font-family:'Space Grotesk',sans-serif; font-weight:900; color:#ea580c; font-size:16px;">CYBERTYPE</span>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b;">TEST COMPLETE</span>
+    </div>
+    <div class="body hud-grid">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+        <div style="background:rgba(234,88,12,0.08); border:1px solid rgba(234,88,12,0.25); border-radius:12px; padding:20px; text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#f97316; text-transform:uppercase; letter-spacing:0.15em;">Words Per Minute</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:52px; font-weight:900; color:#f97316; text-shadow:0 0 20px rgba(234,88,12,0.5); line-height:1.1;">94</div>
+        </div>
+        <div style="background:rgba(24,24,27,0.7); border:1px solid #27272a; border-radius:12px; padding:20px; text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#71717a; text-transform:uppercase; letter-spacing:0.15em;">Accuracy</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:52px; font-weight:900; color:#d4d4d8; line-height:1.1;">97<span style="font-size:28px; color:#71717a;">%</span></div>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:16px;">
+        <div class="stat-card" style="text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b; text-transform:uppercase;">Errors</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; color:#f87171;">3</div>
+        </div>
+        <div class="stat-card" style="text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b; text-transform:uppercase;">Raw WPM</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; color:#a1a1aa;">98</div>
+        </div>
+        <div class="stat-card" style="text-align:center;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b; text-transform:uppercase;">Duration</div>
+          <div style="font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; color:#a1a1aa;">60s</div>
+        </div>
+      </div>
+
+      <!-- LINE CHART with tooltip demo -->
+      <div style="background:#09090b; border:1px solid #27272a; border-radius:10px; padding:14px; margin-bottom:16px; position:relative;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#52525b; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px;">WPM Over Time</div>
+        <!-- SVG line chart -->
+        <svg width="100%" height="90" viewBox="0 0 400 90" preserveAspectRatio="none" style="display:block;">
+          <defs>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f97316" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- area fill -->
+          <path d="M0,75 L40,68 L80,58 L120,52 L160,45 L200,40 L240,35 L280,28 L320,20 L360,18 L400,15 L400,90 L0,90 Z" fill="url(#lineGrad)"/>
+          <!-- line -->
+          <path d="M0,75 L40,68 L80,58 L120,52 L160,45 L200,40 L240,35 L280,28 L320,20 L360,18 L400,15" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- dots -->
+          <circle cx="0" cy="75" r="3" fill="#f97316" opacity="0.5"/>
+          <circle cx="80" cy="58" r="3" fill="#f97316" opacity="0.5"/>
+          <circle cx="160" cy="45" r="3" fill="#f97316" opacity="0.5"/>
+          <!-- active hover dot -->
+          <circle cx="280" cy="28" r="5" fill="#f97316" filter="url(#glow)"/>
+          <defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <!-- vertical hover line -->
+          <line x1="280" y1="0" x2="280" y2="90" stroke="rgba(249,115,22,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- x axis labels -->
+          <text x="0" y="89" fill="#3f3f46" font-size="7" font-family="JetBrains Mono">0s</text>
+          <text x="190" y="89" fill="#3f3f46" font-size="7" font-family="JetBrains Mono">30s</text>
+          <text x="380" y="89" fill="#3f3f46" font-size="7" font-family="JetBrains Mono">60s</text>
+        </svg>
+        <!-- Hover tooltip -->
+        <div style="position:absolute; top:28px; left:63%; background:#18181b; border:1px solid rgba(249,115,22,0.4); border-radius:8px; padding:8px 12px; font-family:'JetBrains Mono',monospace; font-size:11px; pointer-events:none; box-shadow:0 4px 20px rgba(0,0,0,0.7); white-space:nowrap;">
+          <div style="color:#52525b; font-size:9px; text-transform:uppercase; margin-bottom:4px;">Second 42</div>
+          <div style="color:#f97316; font-size:15px; font-weight:700;">88 <span style="font-size:10px; color:#71717a;">wpm</span></div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button style="background:#18181b; border:1px solid #27272a; color:#d4d4d8; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; padding:10px; border-radius:8px;">↺ &nbsp; Retry Same</button>
+        <button style="background:#ea580c; border:none; color:white; font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; padding:10px; border-radius:8px; box-shadow:0 0 12px rgba(234,88,12,0.4);">→ &nbsp; New Test</button>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 7: THEME TOKENS -->
+  <div class="section-title">7 — Theme & Color Tokens</div>
+  <div class="card">
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px;">
+      <div style="text-align:center;">
+        <div style="width:100%; height:40px; background:#09090b; border-radius:6px; margin-bottom:6px; border:1px solid #27272a;"></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#52525b;">zinc-950</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#3f3f46;">#09090b · bg</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:100%; height:40px; background:#18181b; border-radius:6px; margin-bottom:6px; border:1px solid #27272a;"></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#52525b;">zinc-900</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#3f3f46;">#18181b · cards</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:100%; height:40px; background:#ea580c; border-radius:6px; margin-bottom:6px; box-shadow:0 0 10px rgba(234,88,12,0.5);"></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#f97316;">orange-600</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#3f3f46;">#ea580c · primary</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="width:100%; height:40px; background:#ef4444; border-radius:6px; margin-bottom:6px;"></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#f87171;">red-500</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#3f3f46;">#ef4444 · errors</div>
+      </div>
+    </div>
+    <div style="font-size:12px; color:#52525b; font-family:'JetBrains Mono',monospace; line-height:1.8;">
+      <div><span style="color:#f97316;">locked-correct</span> → orange glow text (immutable)</div>
+      <div><span style="color:#ef4444;">locked-error</span> → red + underline (immutable)</div>
+      <div><span style="color:#e4e4e7;">active</span> → zinc-200 (currently typing)</div>
+      <div><span style="color:#3f3f46;">pending</span> → zinc-700 (not yet reached)</div>
+      <div><span style="color:#f97316;">Caret</span> → 2px orange bar, box-shadow glow, blinking animation</div>
+      <div><span style="color:#52525b;">Background</span> → radial-dot grid (orange-500 at 5% opacity)</div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- SECTION 8: KEY BEHAVIORS -->
+  <div class="section-title">8 — Key Behaviors Summary</div>
+  <div class="card" style="font-size:13px; color:#a1a1aa; line-height:2;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+      <ul style="padding-left:16px; margin:0;">
+        <li>Test starts on <strong style="color:#d4d4d8;">first keypress</strong></li>
+        <li><strong style="color:#d4d4d8;">Space</strong> → lock current word, advance</li>
+        <li><strong style="color:#d4d4d8;">Backspace</strong> → delete within current word only</li>
+        <li>Backspace at word start → <strong style="color:#f87171;">blocked</strong></li>
+        <li><strong style="color:#d4d4d8;">Tab</strong> → restart same test</li>
+        <li><strong style="color:#d4d4d8;">Esc</strong> → reset to idle</li>
+      </ul>
+      <ul style="padding-left:16px; margin:0;">
+        <li><strong style="color:#d4d4d8;">Time mode:</strong> countdown → auto-end</li>
+        <li><strong style="color:#d4d4d8;">Words mode:</strong> ends on last word typed</li>
+        <li>WPM sampled every second → <code style="color:#fb923c;">wpmHistory[]</code></li>
+        <li>Results: LineChart with custom hover tooltip</li>
+        <li>Tooltip shows: second + WPM at that point</li>
+        <li>Typing area click → focuses hidden input</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+  <div style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:10px; color:#3f3f46; padding-bottom:16px;">
+    CYBERTYPE · React + Vite · Design v2.0 · 2026
+  </div>
+
+</body>
+</html>

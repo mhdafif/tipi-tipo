@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap');
+
+@theme {
+  --font-family-mono: "JetBrains Mono", monospace;
+  --font-family-sans: Inter, system-ui, sans-serif;
+  --color-orange-500: #f97316;
+  --color-orange-600: #ea580c;
+  --color-orange-900: #7c2d12;
+}
+
+.hud-grid {
+  background-image: radial-gradient(circle, rgba(234,88,12,0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.text-glow {
+  text-shadow: 0 0 10px rgba(234, 88, 12, 0.5);
+}
+.caret {
+  width: 2px;
+  background-color: #f97316;
+  box-shadow: 0 0 8px #f97316;
+  animation: blink 1s infinite steps(2);
+}
+@keyframes blink {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}

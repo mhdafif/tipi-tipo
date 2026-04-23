@@ -1,0 +1,26 @@
+<h2>Three Approaches to Structure the App</h2>
+<p class="subtitle">How should the screens and state be organized?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Single Page — View State (Recommended)</h3>
+      <p>One page, two views (Typing / Results) toggled by a React state variable. No router needed. Simple, fast, zero URL complexity. Best fit for a 2-screen app.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>React Router — Two Routes</h3>
+      <p><code>/</code> = Typing test, <code>/results</code> = Results screen. Adds React Router dependency. URLs are shareable but results data must be passed via location state or URL params.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Single Component — Inline Conditional</h3>
+      <p>Everything in one giant App.jsx with conditional rendering. Works but gets messy quickly as the WPM chart and results logic grow.</p>
+    </div>
+  </div>
+</div>

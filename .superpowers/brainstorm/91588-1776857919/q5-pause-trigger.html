@@ -1,0 +1,26 @@
+<h2>How should the pause trigger work?</h2>
+<p class="subtitle">When exactly does moving the mouse pause the test?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Any mouse movement pauses (Recommended)</h3>
+      <p>The moment the mouse moves anywhere on the page, the timer pauses and the arena blurs. Resume by clicking the arena or pressing any key.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Mouse movement over the arena only</h3>
+      <p>Only triggers when the cursor enters the typing arena box. Moving the mouse elsewhere (header, stats) does not pause.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Mouse idle timeout — pause after X seconds of no typing</h3>
+      <p>Different approach: pause only if the user stops typing for e.g. 3 seconds. Mouse movement is irrelevant.</p>
+    </div>
+  </div>
+</div>

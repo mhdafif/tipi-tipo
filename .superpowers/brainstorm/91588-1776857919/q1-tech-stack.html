@@ -1,0 +1,26 @@
+<h2>What tech stack should we use?</h2>
+<p class="subtitle">This determines how the app is built and deployed</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Vanilla HTML + CSS + JS (Recommended)</h3>
+      <p>Single file or small set of files. No build step, no framework. Fast to build, easy to open in browser. Closest to the design file you already have.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>React + Vite</h3>
+      <p>Component-based. Better for complex state (timer, WPM tracking, results). Requires Node.js and a build step.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Next.js (React SSR)</h3>
+      <p>Full-stack capable. Overkill for a typing app unless you want user accounts, leaderboards stored server-side, or a backend API.</p>
+    </div>
+  </div>
+</div>
