@@ -2,7 +2,7 @@
 import { useRef, useEffect } from 'react'
 import { WordDisplay } from './WordDisplay'
 import { PauseOverlay } from './PauseOverlay'
-import { LiveStats } from './LiveStats'
+import { LiveStats } from './TestHUD'
 
 export function TypingArena({
   words, wordStates, currentInput, currentIndex,
