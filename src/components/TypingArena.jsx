@@ -124,14 +124,11 @@ export function TypingArena({
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4">
-      {/* Live stats only visible while test is running */}
-      {phase === 'running' && (
-        <LiveStats wpm={wpm} accuracy={accuracy} timeDisplay={timeDisplay} mode={mode} isPaused={isPaused} />
-      )}
       <div
-        className="relative cursor-text"
+        className="relative cursor-text pt-10"
         onClick={handleArenaClick}
       >
+        <LiveStats wpm={wpm} accuracy={accuracy} timeDisplay={timeDisplay} mode={mode} isPaused={isPaused} visible={phase === 'running'} />
         <input
           ref={inputRef}
           className="absolute opacity-0 w-0 h-0 pointer-events-none"
