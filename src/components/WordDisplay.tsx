@@ -1,12 +1,16 @@
-// src/components/WordDisplay.jsx
 import { useRef, useEffect, useState, memo } from 'react'
 import { Caret } from './Caret'
+import type { WordState } from '../hooks/useTypingEngine'
 
-// Active word: caret between chars, overflow shown in red
-function ActiveWord({ word, currentInput }) {
+interface ActiveWordProps {
+  word: string
+  currentInput: string
+}
+
+function ActiveWord({ word, currentInput }: ActiveWordProps) {
   const chars = word.split('')
   const caretPos = currentInput.length
-  const nodes = []
+  const nodes: React.ReactNode[] = []
 
   for (let ci = 0; ci < chars.length; ci++) {
     if (ci === caretPos) nodes.push(<Caret key="caret" />)
@@ -15,14 +19,13 @@ function ActiveWord({ word, currentInput }) {
       nodes.push(
         <span key={ci} className={isCorrect ? 'text-orange-400' : 'text-red-400'}>
           {chars[ci]}
-        </span>
+        </span>,
       )
     } else {
       nodes.push(<span key={ci} className="text-zinc-600">{chars[ci]}</span>)
     }
   }
 
-  // Overflow chars beyond word length
   for (let ci = chars.length; ci < caretPos; ci++) {
     nodes.push(<span key={`ov-${ci}`} className="text-red-400">{currentInput[ci]}</span>)
   }
@@ -32,14 +35,14 @@ function ActiveWord({ word, currentInput }) {
   return <>{nodes}</>
 }
 
-// Locked-error word: shows what was typed vs expected
-// - chars typed correctly → orange
-// - chars typed wrong → red
-// - chars not reached (typed < expected) → dim pending color, underlined
-// - overflow chars typed beyond word → red
-function LockedErrorWord({ word, typed }) {
+interface LockedErrorWordProps {
+  word: string
+  typed: string
+}
+
+function LockedErrorWord({ word, typed }: LockedErrorWordProps) {
   const chars = word.split('')
-  const nodes = []
+  const nodes: React.ReactNode[] = []
 
   for (let ci = 0; ci < chars.length; ci++) {
     if (ci < typed.length) {
@@ -47,39 +50,44 @@ function LockedErrorWord({ word, typed }) {
       nodes.push(
         <span key={ci} className={`underline decoration-red-800 underline-offset-4 ${isCorrect ? 'text-orange-500' : 'text-red-400'}`}>
           {chars[ci]}
-        </span>
+        </span>,
       )
     } else {
-      // Not reached — dim + underline to show the error extends here
       nodes.push(
         <span key={ci} className="text-zinc-700 underline decoration-red-800 underline-offset-4">
           {chars[ci]}
-        </span>
+        </span>,
       )
     }
   }
 
-  // Overflow typed chars beyond word length
   for (let ci = chars.length; ci < typed.length; ci++) {
     nodes.push(
       <span key={`ov-${ci}`} className="text-red-400 underline decoration-red-800 underline-offset-4">
         {typed[ci]}
-      </span>
+      </span>,
     )
   }
 
   return <>{nodes}</>
 }
 
-// Memoized static word (pending or locked-correct) — never re-renders unless state changes
-const StaticWord = memo(function StaticWord({ word }) {
+const StaticWord = memo(function StaticWord({ word }: { word: string }) {
   return <>{word.split('').map((char, ci) => <span key={ci}>{char}</span>)}</>
 })
 
-export function WordDisplay({ words, wordStates, currentInput, currentIndex, lockedInputs }) {
-  const containerRef = useRef(null)
-  const wordRefs = useRef([])
-  const lineHeightRef = useRef(null)
+interface WordDisplayProps {
+  words: string[]
+  wordStates: WordState[]
+  currentInput: string
+  currentIndex: number
+  lockedInputs: Record<number, string>
+}
+
+export function WordDisplay({ words, wordStates, currentInput, currentIndex, lockedInputs }: WordDisplayProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const lineHeightRef = useRef<number | null>(null)
   const [rowOffset, setRowOffset] = useState(0)
   const [clipHeight, setClipHeight] = useState(132)
 
@@ -126,7 +134,7 @@ export function WordDisplay({ words, wordStates, currentInput, currentIndex, loc
           const isActive = state === 'active'
           const isLockedError = state === 'locked-error'
 
-          let content
+          let content: React.ReactNode
           if (isActive) {
             content = <ActiveWord word={word} currentInput={currentInput} />
           } else if (isLockedError) {
@@ -138,10 +146,10 @@ export function WordDisplay({ words, wordStates, currentInput, currentIndex, loc
           const baseClass = isActive
             ? 'text-zinc-200'
             : isLockedError
-              ? '' // colors handled per-char inside LockedErrorWord
+              ? ''
               : state === 'locked-correct'
                 ? 'text-orange-500 text-glow'
-                : 'text-zinc-700' // pending
+                : 'text-zinc-700'
 
           return (
             <span

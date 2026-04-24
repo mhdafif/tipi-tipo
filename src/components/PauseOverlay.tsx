@@ -1,5 +1,8 @@
-// src/components/PauseOverlay.jsx
-export function PauseOverlay({ onResume }) {
+interface PauseOverlayProps {
+  onResume: () => void
+}
+
+export function PauseOverlay({ onResume }: PauseOverlayProps) {
   return (
     <div
       className="absolute inset-0 z-10 flex flex-col items-center justify-center cursor-pointer"

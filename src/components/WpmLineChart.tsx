@@ -1,10 +1,13 @@
-// src/components/WpmLineChart.jsx
-import {
-  ResponsiveContainer, AreaChart, Area,
-  XAxis, YAxis, Tooltip,
-} from 'recharts'
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts'
+import type { WpmSnapshot } from '../hooks/useTypingEngine'
 
-function CustomTooltip({ active, payload, label }) {
+interface CustomTooltipProps {
+  active?: boolean
+  payload?: Array<{ value: number }>
+  label?: number
+}
+
+function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null
   return (
     <div className="bg-zinc-900 border border-orange-600/40 rounded-lg px-3 py-2 font-mono text-xs">
@@ -14,7 +17,11 @@ function CustomTooltip({ active, payload, label }) {
   )
 }
 
-export function WpmLineChart({ data }) {
+interface WpmLineChartProps {
+  data: WpmSnapshot[]
+}
+
+export function WpmLineChart({ data }: WpmLineChartProps) {
   return (
     <ResponsiveContainer width="100%" height={180}>
       <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
@@ -36,7 +43,10 @@ export function WpmLineChart({ data }) {
           tickLine={false}
           width={36}
         />
-        <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#ea580c', strokeOpacity: 0.3, strokeDasharray: '4 4' }} />
+        <Tooltip
+          content={<CustomTooltip />}
+          cursor={{ stroke: '#ea580c', strokeOpacity: 0.3, strokeDasharray: '4 4' }}
+        />
         <Area
           type="monotone"
           dataKey="wpm"

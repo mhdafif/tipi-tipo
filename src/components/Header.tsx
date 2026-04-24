@@ -1,7 +1,16 @@
-// src/components/Header.jsx
 import { ModeSelector } from './ModeSelector'
 
-export function Header({ mode, duration, onModeChange, onDurationChange, disabled, phase, isPaused }) {
+interface HeaderProps {
+  mode: string
+  duration: number
+  onModeChange: (mode: string) => void
+  onDurationChange: (dur: number) => void
+  disabled: boolean
+  phase: string
+  isPaused: boolean
+}
+
+export function Header({ mode, duration, onModeChange, onDurationChange, disabled, phase, isPaused }: HeaderProps) {
   const isTyping = phase === 'running' && !isPaused
   return (
     <header

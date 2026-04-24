@@ -1,10 +1,9 @@
-// src/components/TypingArena.jsx
 import { useRef, useEffect, useState } from 'react'
 import { WordDisplay } from './WordDisplay'
 import { PauseOverlay } from './PauseOverlay'
 import { LiveStats } from './TestHUD'
+import type { WordState, Phase } from '../hooks/useTypingEngine'
 
-// Shuffle icon (SVG)
 function IconShuffle() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -17,7 +16,6 @@ function IconShuffle() {
   )
 }
 
-// Restart / rotate-ccw icon (SVG)
 function IconRestart() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
@@ -28,7 +26,13 @@ function IconRestart() {
   )
 }
 
-function IconBtn({ onClick, icon, label }) {
+interface IconBtnProps {
+  onClick: () => void
+  icon: React.ReactNode
+  label: string
+}
+
+function IconBtn({ onClick, icon, label }: IconBtnProps) {
   return (
     <button
       onClick={onClick}
@@ -40,7 +44,15 @@ function IconBtn({ onClick, icon, label }) {
   )
 }
 
-function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }) {
+interface ShortcutHintsProps {
+  phase: Phase
+  isPaused: boolean
+  onReshuffle: () => void
+  onRestart: () => void
+  visible: boolean
+}
+
+function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }: ShortcutHintsProps) {
   const base = 'transition-opacity duration-300'
   const opacity = visible ? 'opacity-100' : 'opacity-0'
 
@@ -72,6 +84,24 @@ function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }) {
   return null
 }
 
+interface TypingArenaProps {
+  words: string[]
+  wordStates: WordState[]
+  currentInput: string
+  currentIndex: number
+  lockedInputs: Record<number, string>
+  isPaused: boolean
+  setIsPaused: (v: boolean) => void
+  handleKeyDown: (e: React.KeyboardEvent) => void
+  onTabReset: () => void
+  onNew: () => void
+  phase: Phase
+  wpm: number
+  accuracy: number
+  timeDisplay: string
+  mode: string
+}
+
 export function TypingArena({
   words, wordStates, currentInput, currentIndex, lockedInputs,
   isPaused, setIsPaused,
@@ -80,13 +110,12 @@ export function TypingArena({
   onNew,
   phase,
   wpm, accuracy, timeDisplay, mode,
-}) {
-  const inputRef = useRef(null)
+}: TypingArenaProps) {
+  const inputRef = useRef<HTMLInputElement>(null)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     inputRef.current?.focus()
-    // Delay hint appearance to avoid flash on initial paint
     const t = setTimeout(() => setMounted(true), 150)
     return () => clearTimeout(t)
   }, [])
@@ -104,7 +133,7 @@ export function TypingArena({
     }
   }
 
-  const handleKeyDownWrapper = (e) => {
+  const handleKeyDownWrapper = (e: React.KeyboardEvent) => {
     if (e.key === 'Tab') {
       e.preventDefault()
       onTabReset()
@@ -128,7 +157,14 @@ export function TypingArena({
         className="relative cursor-text pt-10"
         onClick={handleArenaClick}
       >
-        <LiveStats wpm={wpm} accuracy={accuracy} timeDisplay={timeDisplay} mode={mode} isPaused={isPaused} visible={phase === 'running'} />
+        <LiveStats
+          wpm={wpm}
+          accuracy={accuracy}
+          timeDisplay={timeDisplay}
+          mode={mode}
+          isPaused={isPaused}
+          visible={phase === 'running'}
+        />
         <input
           ref={inputRef}
           className="absolute opacity-0 w-0 h-0 pointer-events-none"
@@ -149,7 +185,13 @@ export function TypingArena({
         </div>
         {isPaused && <PauseOverlay onResume={handleResume} />}
       </div>
-      <ShortcutHints phase={phase} isPaused={isPaused} onRestart={onTabReset} onReshuffle={onNew} visible={mounted} />
+      <ShortcutHints
+        phase={phase}
+        isPaused={isPaused}
+        onRestart={onTabReset}
+        onReshuffle={onNew}
+        visible={mounted}
+      />
     </div>
   )
 }
