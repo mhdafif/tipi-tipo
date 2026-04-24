@@ -1,19 +1,19 @@
 import { useState, useEffect, useRef } from 'react'
 
-export function useTimer({ mode, duration, isRunning, isPaused, onEnd }) {
+export function useTimer({ mode, duration, isRunning, isPaused, onEnd, resetKey }) {
   const [elapsed, setElapsed] = useState(0)
   const [remaining, setRemaining] = useState(duration)
   const intervalRef = useRef(null)
 
-  // Keep onEnd stable — store in ref so the interval never needs it as a dep
   const onEndRef = useRef(onEnd)
   useEffect(() => { onEndRef.current = onEnd }, [onEnd])
 
-  // Reset when duration or mode changes (new test)
+  // Reset when duration, mode, or resetKey changes
   useEffect(() => {
+    clearInterval(intervalRef.current)
     setElapsed(0)
     setRemaining(duration)
-  }, [duration, mode])
+  }, [duration, mode, resetKey])
 
   useEffect(() => {
     clearInterval(intervalRef.current)
@@ -35,7 +35,7 @@ export function useTimer({ mode, duration, isRunning, isPaused, onEnd }) {
     }, 1000)
 
     return () => clearInterval(intervalRef.current)
-  }, [isRunning, isPaused, mode]) // onEnd intentionally excluded — via ref
+  }, [isRunning, isPaused, mode])
 
   return { elapsed, remaining }
 }

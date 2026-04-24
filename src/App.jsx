@@ -74,6 +74,15 @@ export default function App() {
     return () => window.removeEventListener('blur', handleBlur)
   }, [engine.phase])
 
+  // Pause on mouse movement — only when running and not already paused
+  useEffect(() => {
+    const handleMouseMove = () => {
+      if (engine.phase === 'running' && !isPaused) setIsPaused(true)
+    }
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => window.removeEventListener('mousemove', handleMouseMove)
+  }, [engine.phase, isPaused])
+
   const { wpm, accuracy } = calcStats(engine.correctChars, engine.totalTypedChars, elapsed || 1)
   const timeDisplay = mode === 'time' ? `${remaining}s` : `${elapsed}s`
 
@@ -123,6 +132,8 @@ export default function App() {
         onModeChange={handleModeChange}
         onDurationChange={handleDurationChange}
         disabled={engine.phase === 'running'}
+        phase={engine.phase}
+        isPaused={isPaused}
       />
       <main className="flex-1 flex flex-col justify-center py-8">
         {view === 'typing' ? (
@@ -136,6 +147,7 @@ export default function App() {
             setIsPaused={setIsPaused}
             handleKeyDown={engine.handleKeyDown}
             onTabReset={handleRetry}
+            onNew={handleNew}
             phase={engine.phase}
             wpm={wpm}
             accuracy={accuracy}

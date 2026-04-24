@@ -1,9 +1,13 @@
 // src/components/Header.jsx
 import { ModeSelector } from './ModeSelector'
 
-export function Header({ mode, duration, onModeChange, onDurationChange, disabled }) {
+export function Header({ mode, duration, onModeChange, onDurationChange, disabled, phase, isPaused }) {
+  const isTyping = phase === 'running' && !isPaused
   return (
-    <header className="flex items-center justify-between px-8 py-5 border-b border-zinc-800/50">
+    <header
+      className="flex items-center justify-between px-8 py-5 border-b border-zinc-800/50 transition-opacity duration-500"
+      style={{ opacity: isTyping ? 0 : 1, pointerEvents: isTyping ? 'none' : 'auto' }}
+    >
       <div className="font-mono font-bold text-orange-600 text-xl tracking-tight text-glow">
         CYBERTYPE
       </div>
