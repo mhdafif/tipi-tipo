@@ -1,5 +1,5 @@
 // src/components/TypingArena.jsx
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { WordDisplay } from './WordDisplay'
 import { PauseOverlay } from './PauseOverlay'
 import { LiveStats } from './TestHUD'
@@ -12,41 +12,72 @@ function Kbd({ children }) {
   )
 }
 
-function ShortcutHints({ phase, isPaused, onReshuffle, onRestart }) {
+// Shuffle icon (SVG)
+function IconShuffle() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="16 3 21 3 21 8"/>
+      <line x1="4" y1="20" x2="21" y2="3"/>
+      <polyline points="21 16 21 21 16 21"/>
+      <line x1="15" y1="15" x2="21" y2="21"/>
+    </svg>
+  )
+}
+
+// Restart / rotate-ccw icon (SVG)
+function IconRestart() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="1 4 1 10 7 10"/>
+      <path d="M3.51 15a9 9 0 1 0 .49-4.95"/>
+    </svg>
+  )
+}
+
+function IconBtn({ onClick, icon, label }) {
+  return (
+    <button
+      onClick={onClick}
+      title={label}
+      className="flex items-center justify-center w-8 h-8 rounded text-zinc-600 hover:text-zinc-400 hover:bg-zinc-800 transition-colors cursor-pointer"
+    >
+      {icon}
+    </button>
+  )
+}
+
+function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }) {
+  const base = 'transition-opacity duration-300'
+  const opacity = visible ? 'opacity-100' : 'opacity-0'
+
   if (phase === 'idle') {
     return (
-      <div className="flex items-center gap-2 font-mono text-sm text-zinc-600 mt-6">
-        <Kbd>tab</Kbd>
-        <span>-</span>
-        <span>reshuffle words</span>
+      <div className={`flex items-center gap-2 mt-5 ${base} ${opacity}`}>
+        <IconBtn onClick={onReshuffle} icon={<IconShuffle />} label="reshuffle words (tab)" />
       </div>
     )
   }
 
   if (isPaused) {
     return (
-      <div className="flex items-center gap-2 font-mono text-sm text-zinc-600 mt-6">
-        <Kbd>tab</Kbd>
-        <span>-</span>
-        <span>restart test</span>
+      <div className={`flex items-center gap-2 mt-5 ${base} ${opacity}`}>
+        <IconBtn onClick={onRestart} icon={<IconRestart />} label="restart test (tab)" />
+        <IconBtn onClick={onReshuffle} icon={<IconShuffle />} label="reshuffle words (esc)" />
       </div>
     )
   }
 
   if (phase === 'running') {
     return (
-      <div className="flex flex-col gap-1.5 mt-6">
+      <div className={`flex flex-col gap-1.5 mt-6 ${base} ${opacity}`}>
         <div className="flex items-center gap-2 font-mono text-sm text-zinc-600">
           <Kbd>tab</Kbd>
           <span className="text-zinc-700">›</span>
           <Kbd>enter</Kbd>
           <span>-</span>
           <span>restart test</span>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-sm text-zinc-600">
-          <Kbd>esc</Kbd>
-          <span>-</span>
-          <span>reshuffle words</span>
         </div>
       </div>
     )
@@ -65,9 +96,13 @@ export function TypingArena({
   wpm, accuracy, timeDisplay, mode,
 }) {
   const inputRef = useRef(null)
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     inputRef.current?.focus()
+    // Delay hint appearance to avoid flash on initial paint
+    const t = setTimeout(() => setMounted(true), 150)
+    return () => clearTimeout(t)
   }, [])
 
   const handleResume = () => {
@@ -131,7 +166,7 @@ export function TypingArena({
         </div>
         {isPaused && <PauseOverlay onResume={handleResume} />}
       </div>
-      <ShortcutHints phase={phase} isPaused={isPaused} onRestart={onTabReset} onReshuffle={onNew} />
+      <ShortcutHints phase={phase} isPaused={isPaused} onRestart={onTabReset} onReshuffle={onNew} visible={mounted} />
     </div>
   )
 }
