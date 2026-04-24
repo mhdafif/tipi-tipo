@@ -45,7 +45,7 @@ function LockedErrorWord({ word, typed }) {
     if (ci < typed.length) {
       const isCorrect = typed[ci] === chars[ci]
       nodes.push(
-        <span key={ci} className={isCorrect ? 'text-orange-500' : 'text-red-400'}>
+        <span key={ci} className={`underline decoration-red-800 underline-offset-4 ${isCorrect ? 'text-orange-500' : 'text-red-400'}`}>
           {chars[ci]}
         </span>
       )

@@ -24,6 +24,7 @@ export default function App() {
   const [isPaused, setIsPaused] = useState(false)
   const [testResult, setTestResult] = useState(null)
   const [words, setWords] = useState(() => getInitialWords('time', 30))
+  const [resetKey, setResetKey] = useState(0)
 
   const handleTestEnd = useCallback((result) => {
     setTestResult(result)
@@ -48,6 +49,7 @@ export default function App() {
     isRunning: engine.phase === 'running',
     isPaused,
     onEnd: engine.endTest,
+    resetKey,
   })
 
   // Sync elapsed to ref
@@ -77,6 +79,7 @@ export default function App() {
 
   const handleReset = useCallback((newWords) => {
     setIsPaused(false)
+    setResetKey(k => k + 1)
     engine.reset(newWords || words)
   }, [engine, words])
 
