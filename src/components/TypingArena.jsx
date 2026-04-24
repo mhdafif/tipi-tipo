@@ -4,14 +4,6 @@ import { WordDisplay } from './WordDisplay'
 import { PauseOverlay } from './PauseOverlay'
 import { LiveStats } from './TestHUD'
 
-function Kbd({ children }) {
-  return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded font-mono text-xs text-zinc-400 bg-zinc-800 border border-zinc-700">
-      {children}
-    </span>
-  )
-}
-
 // Shuffle icon (SVG)
 function IconShuffle() {
   return (
@@ -54,7 +46,7 @@ function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }) {
 
   if (phase === 'idle') {
     return (
-      <div className={`flex items-center gap-2 mt-5 ${base} ${opacity}`}>
+      <div className={`flex justify-center mt-5 ${base} ${opacity}`}>
         <IconBtn onClick={onReshuffle} icon={<IconShuffle />} label="reshuffle words (tab)" />
       </div>
     )
@@ -62,7 +54,7 @@ function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }) {
 
   if (isPaused) {
     return (
-      <div className={`flex items-center gap-2 mt-5 ${base} ${opacity}`}>
+      <div className={`flex justify-center items-center gap-2 mt-5 ${base} ${opacity}`}>
         <IconBtn onClick={onRestart} icon={<IconRestart />} label="restart test (tab)" />
         <IconBtn onClick={onReshuffle} icon={<IconShuffle />} label="reshuffle words (esc)" />
       </div>
@@ -71,14 +63,8 @@ function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }) {
 
   if (phase === 'running') {
     return (
-      <div className={`flex flex-col gap-1.5 mt-6 ${base} ${opacity}`}>
-        <div className="flex items-center gap-2 font-mono text-sm text-zinc-600">
-          <Kbd>tab</Kbd>
-          <span className="text-zinc-700">›</span>
-          <Kbd>enter</Kbd>
-          <span>-</span>
-          <span>restart test</span>
-        </div>
+      <div className={`flex justify-center mt-5 ${base} ${opacity}`}>
+        <IconBtn onClick={onRestart} icon={<IconRestart />} label="restart test (tab)" />
       </div>
     )
   }
