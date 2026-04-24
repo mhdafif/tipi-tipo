@@ -128,6 +128,7 @@ export default function App() {
             wordStates={engine.wordStates}
             currentInput={engine.currentInput}
             currentIndex={engine.currentIndex}
+            lockedInputs={engine.lockedInputs}
             isPaused={isPaused}
             setIsPaused={setIsPaused}
             handleKeyDown={engine.handleKeyDown}

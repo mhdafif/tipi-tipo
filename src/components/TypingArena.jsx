@@ -5,7 +5,7 @@ import { PauseOverlay } from './PauseOverlay'
 import { LiveStats } from './TestHUD'
 
 export function TypingArena({
-  words, wordStates, currentInput, currentIndex,
+  words, wordStates, currentInput, currentIndex, lockedInputs,
   isPaused, setIsPaused,
   handleKeyDown,
   onTabReset,
@@ -69,6 +69,7 @@ export function TypingArena({
             wordStates={wordStates}
             currentInput={currentInput}
             currentIndex={currentIndex}
+            lockedInputs={lockedInputs}
           />
         </div>
         {isPaused && <PauseOverlay onResume={handleResume} />}
