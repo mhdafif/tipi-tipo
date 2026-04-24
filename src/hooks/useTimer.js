@@ -1,17 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 
-/**
- * mode: 'time' | 'words'
- * duration: number (seconds for time mode, ignored for words mode)
- * isRunning: boolean
- * isPaused: boolean
- * onEnd: () => void — called when countdown hits 0 (time mode only)
- */
 export function useTimer({ mode, duration, isRunning, isPaused, onEnd }) {
-  // time mode: counts down; words mode: counts up
   const [elapsed, setElapsed] = useState(0)
   const [remaining, setRemaining] = useState(duration)
   const intervalRef = useRef(null)
+
+  // Keep onEnd stable — store in ref so the interval never needs it as a dep
+  const onEndRef = useRef(onEnd)
+  useEffect(() => { onEndRef.current = onEnd }, [onEnd])
 
   // Reset when duration or mode changes (new test)
   useEffect(() => {
@@ -20,28 +16,26 @@ export function useTimer({ mode, duration, isRunning, isPaused, onEnd }) {
   }, [duration, mode])
 
   useEffect(() => {
-    if (!isRunning || isPaused) {
-      clearInterval(intervalRef.current)
-      return
-    }
+    clearInterval(intervalRef.current)
+    if (!isRunning || isPaused) return
+
     intervalRef.current = setInterval(() => {
       if (mode === 'time') {
         setRemaining(prev => {
           const next = prev - 1
           if (next <= 0) {
             clearInterval(intervalRef.current)
-            onEnd()
+            onEndRef.current()
             return 0
           }
           return next
         })
-        setElapsed(prev => prev + 1)
-      } else {
-        setElapsed(prev => prev + 1)
       }
+      setElapsed(prev => prev + 1)
     }, 1000)
+
     return () => clearInterval(intervalRef.current)
-  }, [isRunning, isPaused, mode, onEnd])
+  }, [isRunning, isPaused, mode]) // onEnd intentionally excluded — via ref
 
   return { elapsed, remaining }
 }

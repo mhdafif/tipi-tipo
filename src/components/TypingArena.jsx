@@ -9,11 +9,11 @@ export function TypingArena({
   isPaused, setIsPaused,
   handleKeyDown,
   onTabReset,
+  phase,
   wpm, accuracy, timeDisplay, mode,
 }) {
   const inputRef = useRef(null)
 
-  // Auto-focus on mount
   useEffect(() => {
     inputRef.current?.focus()
   }, [])
@@ -46,12 +46,14 @@ export function TypingArena({
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4">
-      <LiveStats wpm={wpm} accuracy={accuracy} timeDisplay={timeDisplay} mode={mode} isPaused={isPaused} />
+      {/* Live stats only visible while test is running */}
+      {phase === 'running' && (
+        <LiveStats wpm={wpm} accuracy={accuracy} timeDisplay={timeDisplay} mode={mode} isPaused={isPaused} />
+      )}
       <div
         className="relative cursor-text"
         onClick={handleArenaClick}
       >
-        {/* Hidden input captures all keyboard events */}
         <input
           ref={inputRef}
           className="absolute opacity-0 w-0 h-0 pointer-events-none"
@@ -61,7 +63,6 @@ export function TypingArena({
           value={currentInput}
           aria-label="typing input"
         />
-        {/* Word display area */}
         <div style={{ filter: isPaused ? 'blur(5px)' : 'none' }}>
           <WordDisplay
             words={words}
@@ -70,7 +71,6 @@ export function TypingArena({
             currentIndex={currentIndex}
           />
         </div>
-        {/* Pause overlay */}
         {isPaused && <PauseOverlay onResume={handleResume} />}
       </div>
     </div>

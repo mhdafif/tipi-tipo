@@ -6,7 +6,6 @@ import { ResultsScreen } from './components/ResultsScreen'
 import { Footer } from './components/Footer'
 import { useTypingEngine } from './hooks/useTypingEngine'
 import { useTimer } from './hooks/useTimer'
-import { useMousePause } from './hooks/useMousePause'
 import { generateWords } from './utils/generateWords'
 import { calcStats } from './utils/calcStats'
 
@@ -19,7 +18,7 @@ function getInitialWords(mode, duration) {
 }
 
 export default function App() {
-  const [view, setView] = useState('typing') // 'typing' | 'results'
+  const [view, setView] = useState('typing')
   const [mode, setMode] = useState('time')
   const [duration, setDuration] = useState(30)
   const [isPaused, setIsPaused] = useState(false)
@@ -48,10 +47,10 @@ export default function App() {
     duration,
     isRunning: engine.phase === 'running',
     isPaused,
-    onEnd: () => engine.endTest(),
+    onEnd: engine.endTest,
   })
 
-  // Sync elapsed to ref so engine hooks can read it without stale closure
+  // Sync elapsed to ref
   useEffect(() => {
     elapsedRef.current = elapsed
   }, [elapsed])
@@ -64,9 +63,15 @@ export default function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [elapsed])
 
-  useMousePause({ phase: engine.phase, setIsPaused })
+  // Pause on window blur (tab away) — only when running
+  useEffect(() => {
+    const handleBlur = () => {
+      if (engine.phase === 'running') setIsPaused(true)
+    }
+    window.addEventListener('blur', handleBlur)
+    return () => window.removeEventListener('blur', handleBlur)
+  }, [engine.phase])
 
-  // Compute live stats
   const { wpm, accuracy } = calcStats(engine.correctChars, engine.totalTypedChars, elapsed || 1)
   const timeDisplay = mode === 'time' ? `${remaining}s` : `${elapsed}s`
 
@@ -127,6 +132,7 @@ export default function App() {
             setIsPaused={setIsPaused}
             handleKeyDown={engine.handleKeyDown}
             onTabReset={handleRetry}
+            phase={engine.phase}
             wpm={wpm}
             accuracy={accuracy}
             timeDisplay={timeDisplay}
