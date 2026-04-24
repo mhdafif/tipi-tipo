@@ -57,8 +57,8 @@ export function TypingArena({
           className="absolute opacity-0 w-0 h-0 pointer-events-none"
           onKeyDown={handleKeyDownWrapper}
           onChange={() => {}}
+          onBlur={() => { if (!isPaused) inputRef.current?.focus() }}
           value={currentInput}
-          readOnly={isPaused}
           aria-label="typing input"
         />
         {/* Word display area */}
