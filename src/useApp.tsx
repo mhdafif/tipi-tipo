@@ -25,6 +25,7 @@ const useApp = () => {
   const [lang, setLang] = useState<Language>('en')
   const [words, setWords] = useState<string[]>(() => getInitialWords('time', 30, 'en'))
   const [resetKey, setResetKey] = useState(0)
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
 
   /*======================== Others ======================== */
 
@@ -73,6 +74,11 @@ const useApp = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [elapsed])
+
+  // Close stats drawer when test starts
+  useEffect(() => {
+    if (engine.phase === 'running') setIsDrawerOpen(false)
+  }, [engine.phase])
 
   // Pause on window blur
   useEffect(() => {
@@ -173,6 +179,8 @@ const useApp = () => {
     handleModeChange,
     handleDurationChange,
     handleLangChange,
+    isDrawerOpen,
+    setIsDrawerOpen,
   }
 }
 

@@ -11,9 +11,10 @@ interface HeaderProps {
   disabled: boolean
   phase: string
   isPaused: boolean
+  onToggleDrawer: () => void
 }
 
-export function Header({ mode, duration, lang, onModeChange, onDurationChange, onLangChange, disabled, phase, isPaused }: HeaderProps) {
+export function Header({ mode, duration, lang, onModeChange, onDurationChange, onLangChange, disabled, phase, isPaused, onToggleDrawer }: HeaderProps) {
   const isTyping = phase === 'running' && !isPaused
   return (
     <header
@@ -44,6 +45,13 @@ export function Header({ mode, duration, lang, onModeChange, onDurationChange, o
           onDurationChange={onDurationChange}
           disabled={disabled}
         />
+        <button
+          onClick={onToggleDrawer}
+          className="font-mono text-zinc-500 hover:text-orange-500 transition-colors text-xs uppercase tracking-widest cursor-pointer px-2 py-1"
+          aria-label="Toggle stats drawer"
+        >
+          stats
+        </button>
       </div>
     </header>
   )

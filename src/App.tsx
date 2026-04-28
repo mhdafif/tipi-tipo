@@ -1,6 +1,7 @@
 import { Header } from './components/Header'
 import { TypingArena } from './components/TypingArena'
 import { ResultsScreen } from './components/ResultsScreen'
+import { StatsDrawer } from './components/StatsDrawer'
 import { Footer } from './components/Footer'
 import useApp from './useApp'
 
@@ -25,6 +26,8 @@ export default function App() {
     handleModeChange,
     handleDurationChange,
     handleLangChange,
+    isDrawerOpen,
+    setIsDrawerOpen,
   } = useApp()
 
   return (
@@ -39,6 +42,7 @@ export default function App() {
         disabled={engine.phase === 'running'}
         phase={engine.phase}
         isPaused={isPaused}
+        onToggleDrawer={() => setIsDrawerOpen(o => !o)}
       />
       <main className="flex-1 flex flex-col justify-center py-8">
         {view === 'typing' ? (
@@ -72,6 +76,12 @@ export default function App() {
         )}
       </main>
       <Footer />
+      <StatsDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        history={history}
+        best={best}
+      />
     </div>
   )
 }
