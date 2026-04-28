@@ -9,6 +9,7 @@ export default function App() {
     view,
     mode,
     duration,
+    lang,
     isPaused,
     setIsPaused,
     testResult,
@@ -17,10 +18,13 @@ export default function App() {
     wpm,
     accuracy,
     timeDisplay,
+    history,
+    best,
     handleRetry,
     handleNew,
     handleModeChange,
     handleDurationChange,
+    handleLangChange,
   } = useApp()
 
   return (
@@ -28,8 +32,10 @@ export default function App() {
       <Header
         mode={mode}
         duration={duration}
+        lang={lang}
         onModeChange={handleModeChange}
         onDurationChange={handleDurationChange}
+        onLangChange={handleLangChange}
         disabled={engine.phase === 'running'}
         phase={engine.phase}
         isPaused={isPaused}
@@ -57,6 +63,8 @@ export default function App() {
           testResult && (
             <ResultsScreen
               result={testResult}
+              history={history}
+              best={best}
               onRetry={handleRetry}
               onNew={handleNew}
             />

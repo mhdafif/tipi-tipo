@@ -1,7 +1,8 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useTypingEngine, type TestResult } from './hooks/useTypingEngine'
 import { useTimer } from './hooks/useTimer'
-import { generateWords } from './utils/generateWords'
+import { useStorage } from './hooks/useStorage'
+import { generateWords, type Language } from './utils/generateWords'
 import { calcStats } from './utils/calcStats'
 
 const TIME_WORD_BUFFER = 200
@@ -9,8 +10,8 @@ const TIME_WORD_BUFFER = 200
 type Mode = 'time' | 'words'
 type View = 'typing' | 'results'
 
-function getInitialWords(mode: Mode, duration: number): string[] {
-  return mode === 'time' ? generateWords(TIME_WORD_BUFFER) : generateWords(duration)
+function getInitialWords(mode: Mode, duration: number, lang: Language): string[] {
+  return mode === 'time' ? generateWords(TIME_WORD_BUFFER, lang) : generateWords(duration, lang)
 }
 
 const useApp = () => {
@@ -21,7 +22,8 @@ const useApp = () => {
   const [duration, setDuration] = useState(30)
   const [isPaused, setIsPaused] = useState(false)
   const [testResult, setTestResult] = useState<TestResult | null>(null)
-  const [words, setWords] = useState<string[]>(() => getInitialWords('time', 30))
+  const [lang, setLang] = useState<Language>('en')
+  const [words, setWords] = useState<string[]>(() => getInitialWords('time', 30, 'en'))
   const [resetKey, setResetKey] = useState(0)
 
   /*======================== Others ======================== */
@@ -30,6 +32,8 @@ const useApp = () => {
   const getElapsed = useCallback(() => elapsedRef.current, [])
 
   /*======================== Queries ======================== */
+
+  const { history, best, saveResult } = useStorage()
 
   const engine = useTypingEngine({
     words,
@@ -88,6 +92,12 @@ const useApp = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [engine.phase, isPaused])
 
+  // Save to storage when result arrives
+  useEffect(() => {
+    if (testResult) saveResult(testResult, lang)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [testResult])
+
   /*======================== Handler ======================== */
 
   const handleReset = useCallback(
@@ -105,31 +115,41 @@ const useApp = () => {
   }, [words, handleReset])
 
   const handleNew = useCallback(() => {
-    const newWords = getInitialWords(mode, duration)
+    const newWords = getInitialWords(mode, duration, lang)
     setWords(newWords)
     setView('typing')
     handleReset(newWords)
-  }, [mode, duration, handleReset])
+  }, [mode, duration, lang, handleReset])
 
-  const handleModeChange = useCallback((newMode: Mode) => {
-    setMode(newMode)
-    const newDur = newMode === 'time' ? 30 : 25
+  const handleModeChange = useCallback((newMode: string) => {
+    const m = newMode as Mode
+    setMode(m)
+    const newDur = m === 'time' ? 30 : 25
     setDuration(newDur)
-    const newWords = getInitialWords(newMode, newDur)
+    const newWords = getInitialWords(m, newDur, lang)
     setWords(newWords)
     setView('typing')
     setIsPaused(false)
     engine.reset(newWords)
-  }, [engine])
+  }, [engine, lang])
 
   const handleDurationChange = useCallback((newDur: number) => {
     setDuration(newDur)
-    const newWords = getInitialWords(mode, newDur)
+    const newWords = getInitialWords(mode, newDur, lang)
     setWords(newWords)
     setView('typing')
     setIsPaused(false)
     engine.reset(newWords)
-  }, [mode, engine])
+  }, [mode, lang, engine])
+
+  const handleLangChange = useCallback((newLang: Language) => {
+    setLang(newLang)
+    const newWords = getInitialWords(mode, duration, newLang)
+    setWords(newWords)
+    setView('typing')
+    setIsPaused(false)
+    engine.reset(newWords)
+  }, [mode, duration, engine])
 
   /*======================== Return ======================== */
 
@@ -137,6 +157,7 @@ const useApp = () => {
     view,
     mode,
     duration,
+    lang,
     isPaused,
     setIsPaused,
     testResult,
@@ -145,10 +166,13 @@ const useApp = () => {
     wpm,
     accuracy,
     timeDisplay,
+    history,
+    best,
     handleRetry,
     handleNew,
     handleModeChange,
     handleDurationChange,
+    handleLangChange,
   }
 }
 

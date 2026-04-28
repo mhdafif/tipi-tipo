@@ -1,16 +1,19 @@
 import { ModeSelector } from './ModeSelector'
+import type { Language } from '../utils/generateWords'
 
 interface HeaderProps {
   mode: string
   duration: number
+  lang: Language
   onModeChange: (mode: string) => void
   onDurationChange: (dur: number) => void
+  onLangChange: (lang: Language) => void
   disabled: boolean
   phase: string
   isPaused: boolean
 }
 
-export function Header({ mode, duration, onModeChange, onDurationChange, disabled, phase, isPaused }: HeaderProps) {
+export function Header({ mode, duration, lang, onModeChange, onDurationChange, onLangChange, disabled, phase, isPaused }: HeaderProps) {
   const isTyping = phase === 'running' && !isPaused
   return (
     <header
@@ -20,13 +23,28 @@ export function Header({ mode, duration, onModeChange, onDurationChange, disable
       <div className="font-mono font-bold text-orange-600 text-xl tracking-tight text-glow">
         CYBERTYPE
       </div>
-      <ModeSelector
-        mode={mode}
-        duration={duration}
-        onModeChange={onModeChange}
-        onDurationChange={onDurationChange}
-        disabled={disabled}
-      />
+      <div className="flex items-center gap-4">
+        <div className="flex bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden font-mono text-sm">
+          {(['en', 'id'] as Language[]).map(l => (
+            <button
+              key={l}
+              onClick={() => !disabled && onLangChange(l)}
+              className={`px-3 py-1.5 transition-colors uppercase tracking-widest text-xs ${
+                lang === l ? 'text-orange-500' : 'text-zinc-500 hover:text-zinc-300'
+              } ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <ModeSelector
+          mode={mode}
+          duration={duration}
+          onModeChange={onModeChange}
+          onDurationChange={onDurationChange}
+          disabled={disabled}
+        />
+      </div>
     </header>
   )
 }
