@@ -188,7 +188,7 @@
         <span class="section-num">01</span>
         <span class="section-title">Overview</span>
       </div>
-      <p>Ten features across three categories: <strong>Game Modes</strong>, <strong>Stats &amp; Progress</strong>, and <strong>UI &amp; Polish</strong>. Eight features are complete. Two remain (F-04 Quotes Mode, F-10 Keyboard Heatmap).</p>
+      <p>Ten features across three categories: <strong>Game Modes</strong>, <strong>Stats &amp; Progress</strong>, and <strong>UI &amp; Polish</strong>. Nine features are complete. One remains (F-10 Keyboard Heatmap).</p>
       <div class="card-grid-3">
         <div class="card" style="text-align:center">
           <div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--accent)">4</div>
@@ -450,10 +450,19 @@
             <span class="priority p-low">low</span><span class="effort e-l">L</span>
           </div>
         </div>
-        <div class="feature-desc">After the test, the results screen shows a QWERTY keyboard where each key is colored by hit frequency and error rate: <span style="color:var(--green)">green</span> = clean, <span style="color:var(--accent)">orange</span> = frequent, <span style="color:var(--red-lt)">red</span> = error-prone. The typing engine tracks a <code>keyStats</code> map per test. Rendered as a grid of styled divs.</div>
+        <div class="feature-desc">
+          After a test completes, the results screen shows a QWERTY keyboard layout where each key tile is heat-colored based on the number of times that key was typed <strong>incorrectly</strong> during the test.<br><br>
+          <strong>Visual layout:</strong> Three staggered rows of key tiles (Row 1: Q–P, Row 2: A–L, Row 3: Z–M), rendered as flex rows with slight left-offset per row to mimic a real keyboard. Each key is a small square tile (~32×32px), rounded corners, font-mono uppercase letter centered inside.<br><br>
+          <strong>Color tiers by error count:</strong><br>
+          &nbsp;• <span style="color:var(--text-muted)">0 errors</span> → <code>bg-zinc-800 text-zinc-500</code> (neutral/dark)<br>
+          &nbsp;• <span style="color:var(--accent)">1–2 errors</span> → <code>bg-orange-950/60 text-orange-400</code> (mild heat)<br>
+          &nbsp;• <span style="color:var(--accent)">3–5 errors</span> → <code>bg-orange-900/70 text-orange-300</code> (warm)<br>
+          &nbsp;• <span style="color:var(--red-lt)">6+ errors</span> → <code>bg-orange-600 text-white</code> (hot — full glow)<br><br>
+          The heatmap is shown only when there is at least one error. It appears on the results screen below the WPM chart in a card labeled <em>"key errors"</em>. Keys with errors also show a small error-count badge in the corner.
+        </div>
         <div class="feature-tags">
-          <span class="badge badge-orange">useTypingEngine.ts</span>
-          <span class="badge badge-orange">ResultsScreen.tsx</span>
+          <span class="badge badge-orange">useTypingEngine.ts — track keyErrors map</span>
+          <span class="badge badge-orange">ResultsScreen.tsx — render heatmap card</span>
           <span class="badge badge-red">new file: KeyboardHeatmap.tsx</span>
         </div>
       </div>
@@ -473,7 +482,7 @@
           <tr><td><code>F-01</code></td><td>Custom Time Duration</td><td>Game Mode</td><td><span class="priority p-high">high</span></td><td><span class="effort e-s">S</span></td><td class="td-green">No</td><td><span class="badge badge-done">✓ done</span></td></tr>
           <tr><td><code>F-02</code></td><td>Punctuation &amp; Numbers Mode</td><td>Game Mode</td><td><span class="priority p-high">high</span></td><td><span class="effort e-m">M</span></td><td class="td-green">No</td><td><span class="badge badge-done">✓ done</span></td></tr>
           <tr><td><code>F-03</code></td><td>Sudden Death Mode</td><td>Game Mode</td><td><span class="priority p-med">medium</span></td><td><span class="effort e-s">S</span></td><td class="td-green">No</td><td><span class="badge badge-done">✓ done</span></td></tr>
-          <tr><td><code>F-04</code></td><td>Quotes Mode</td><td>Game Mode</td><td><span class="priority p-med">medium</span></td><td><span class="effort e-l">L</span></td><td class="td-red">Yes — <code>quotes.ts</code></td><td>—</td></tr>
+          <tr><td><code>F-04</code></td><td>Quotes Mode</td><td>Game Mode</td><td><span class="priority p-med">medium</span></td><td><span class="effort e-l">L</span></td><td class="td-red">Yes — <code>quotes.ts</code></td><td><span class="badge badge-done">✓ done</span></td></tr>
           <tr><td><code>F-05</code></td><td>WPM Trend Chart in Drawer</td><td>Stats</td><td><span class="priority p-high">high</span></td><td><span class="effort e-s">S</span></td><td class="td-green">No</td><td><span class="badge badge-done">✓ done</span></td></tr>
           <tr><td><code>F-06</code></td><td>Accuracy Trend</td><td>Stats</td><td><span class="priority p-med">medium</span></td><td><span class="effort e-s">S</span></td><td class="td-green">No (needs F-05)</td><td><span class="badge badge-done">✓ done</span></td></tr>
           <tr><td><code>F-07</code></td><td>Consistency Score</td><td>Stats</td><td><span class="priority p-med">medium</span></td><td><span class="effort e-m">M</span></td><td class="td-green">No</td><td><span class="badge badge-done">✓ done</span></td></tr>
@@ -522,7 +531,7 @@
         <span class="section-num">07</span>
         <span class="section-title">Suggested Build Order</span>
       </div>
-      <div class="note">8 of 10 features complete. Only F-04 (Quotes Mode) and F-10 (Keyboard Heatmap) remain.</div>
+      <div class="note">9 of 10 features complete. Only F-10 (Keyboard Heatmap) remains.</div>
       <table>
         <thead>
           <tr><th>Order</th><th>Feature</th><th>Why first?</th><th>Status</th></tr>

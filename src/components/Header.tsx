@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { Drawer } from "vaul";
 import type { Language } from "../utils/generateWords";
 import type { CaretStyle } from "../hooks/useStorage";
 
-export type VisualMode = "time" | "words" | "punct" | "nums";
+export type VisualMode = "time" | "words" | "punct" | "nums" | "quotes";
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -211,12 +212,13 @@ const LANG_NAMES: Record<Language, string> = {
   en: "English",
   id: "Indonesian",
 };
-const VISUAL_MODES: VisualMode[] = ["time", "words", "punct", "nums"];
+const VISUAL_MODES: VisualMode[] = ["time", "words", "punct", "nums", "quotes"];
 const MODE_DESC: Record<VisualMode, string> = {
   time: "Type as many words as possible within the time limit",
   words: "Type a fixed number of words as fast as possible",
   punct: "Time mode with punctuation mixed in",
   nums: "Time mode with numbers mixed in",
+  quotes: "Type a real quote — no timer, ends when complete",
 };
 const TIME_OPTIONS = [15, 30, 60];
 const WORD_OPTIONS = [10, 25, 50, 100];
@@ -253,20 +255,11 @@ export function ConfigDrawer({
   disabled,
 }: ConfigDrawerProps) {
   const isWords = visualMode === "words";
+  const isQuotes = visualMode === "quotes";
   const options = isWords ? WORD_OPTIONS : TIME_OPTIONS;
   const isCustom = !options.includes(duration);
   const [customOpen, setCustomOpen] = useState(false);
   const [sdInfoOpen, setSdInfoOpen] = useState(false);
-
-  // Close on Esc
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [isOpen, onClose]);
 
   const handleDurationChange = useCallback(
     (val: number) => {
@@ -284,26 +277,20 @@ export function ConfigDrawer({
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        onClick={onClose}
-        className="fixed inset-0 z-40 transition-opacity duration-200"
-        style={{
-          background: "rgba(0,0,0,0.4)",
-          opacity: isOpen ? 1 : 0,
-          pointerEvents: isOpen ? "auto" : "none",
-        }}
-      />
-
-      {/* Panel — slides down from top */}
-      <div
-        className="fixed left-0 right-0 top-0 z-50 flex justify-center"
-        style={{
-          transform: isOpen ? "translateY(0)" : "translateY(-100%)",
-          transition: "transform 0.25s cubic-bezier(0.4,0,0.2,1)",
-          pointerEvents: isOpen ? "auto" : "none",
-        }}
+      <Drawer.Root
+        open={isOpen}
+        onOpenChange={(open) => { if (!open) onClose() }}
+        direction="top"
       >
+        <Drawer.Portal>
+          <Drawer.Overlay
+            className="fixed inset-0 z-40"
+            style={{ background: "rgba(0,0,0,0.4)" }}
+          />
+          <Drawer.Content
+            className="fixed left-0 right-0 top-0 z-50 flex justify-center outline-none"
+            aria-label="Config drawer"
+          >
         <div className="w-full max-w-2xl bg-zinc-950 border-b border-x border-zinc-800 rounded-b-2xl shadow-2xl px-6 pt-4 pb-6 font-mono">
           {/* Mode tabs */}
           <div className="mb-5">
@@ -329,7 +316,8 @@ export function ConfigDrawer({
             </div>
           </div>
 
-          {/* Duration */}
+          {/* Duration — hidden in quotes mode */}
+          {!isQuotes && (
           <div className="mb-5">
             <div className="text-[10px] uppercase tracking-widest text-zinc-600 mb-2">
               {isWords ? "Words" : "Duration"}
@@ -362,6 +350,7 @@ export function ConfigDrawer({
               </button>
             </div>
           </div>
+          )}
 
           {/* Language */}
           <div className="mb-5">
@@ -443,7 +432,9 @@ export function ConfigDrawer({
             </div>
           </div>
         </div>
-      </div>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
 
       {customOpen && (
         <CustomDurationDialog
@@ -498,7 +489,7 @@ function ModeSummary({
   onClick: () => void;
 }) {
   const unit = visualMode === "words" ? "w" : "s";
-  const label = `${visualMode} · ${duration}${unit}`;
+  const label = visualMode === "quotes" ? "quotes" : `${visualMode} · ${duration}${unit}`;
   return (
     <button
       onClick={onClick}

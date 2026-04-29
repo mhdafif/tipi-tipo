@@ -16,6 +16,7 @@ export default function App() {
     setIsPaused,
     testResult,
     words,
+    quoteAuthor,
     engine,
     wpm,
     accuracy,
@@ -76,6 +77,7 @@ export default function App() {
             timeDisplay={timeDisplay}
             mode={mode}
             caretStyle={caretStyle}
+            quoteAuthor={quoteAuthor}
           />
         ) : (
           testResult && (

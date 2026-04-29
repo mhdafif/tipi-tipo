@@ -6,6 +6,7 @@ import { usePunctuation } from "./hooks/usePunctuation";
 import { useSuddenDeath } from "./hooks/useSuddenDeath";
 import { useSound } from "./hooks/useSound";
 import { generateWords, type Language } from "./utils/generateWords";
+import { getRandomQuote, quoteToWords } from "./utils/quotes";
 import { calcStats } from "./utils/calcStats";
 import type { VisualMode } from "./components/Header";
 
@@ -15,7 +16,17 @@ type Mode = "time" | "words";
 type View = "typing" | "results";
 
 function visualModeToMode(vm: VisualMode): Mode {
-  return vm === "words" ? "words" : "time";
+  return vm === "words" || vm === "quotes" ? "words" : "time";
+}
+
+function generateWordsForMode(vm: VisualMode, duration: number, lang: Language, generateWithOptions: (count: number, lang: Language, opts?: { punct?: boolean; nums?: boolean }) => string[]): { words: string[]; quoteAuthor?: string } {
+  if (vm === "quotes") {
+    const quote = getRandomQuote(lang)
+    return { words: quoteToWords(quote), quoteAuthor: `— ${quote.author}` }
+  }
+  const count = (vm === "words") ? duration : TIME_WORD_BUFFER
+  const opts = { punct: vm === "punct", nums: vm === "nums" }
+  return { words: generateWithOptions(count, lang, opts) }
 }
 
 const useApp = () => {
@@ -31,6 +42,7 @@ const useApp = () => {
   const [words, setWords] = useState<string[]>(() =>
     generateWords(TIME_WORD_BUFFER, "en"),
   );
+  const [quoteAuthor, setQuoteAuthor] = useState<string | undefined>(undefined);
   const [resetKey, setResetKey] = useState(0);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -145,55 +157,52 @@ const useApp = () => {
   }, [words, handleReset]);
 
   const handleNew = useCallback(() => {
-    const count = mode === "time" ? TIME_WORD_BUFFER : duration;
-    const newWords = generateWithOptions(count, lang);
+    const { words: newWords, quoteAuthor: qa } = generateWordsForMode(visualMode, duration, lang, generateWithOptions)
     setWords(newWords);
+    setQuoteAuthor(qa);
     setView("typing");
     handleReset(newWords);
-  }, [mode, duration, lang, generateWithOptions, handleReset]);
+  }, [visualMode, duration, lang, generateWithOptions, handleReset]);
 
   const handleVisualModeChange = useCallback(
     (vm: VisualMode) => {
       setVisualMode(vm);
-      const newMode = visualModeToMode(vm);
-      const newDur = newMode === "time" ? 30 : 25;
-      setDuration(newDur);
-      const count = newMode === "time" ? TIME_WORD_BUFFER : newDur;
-      // Map visual mode to punct/nums
-      const opts = { punct: vm === "punct", nums: vm === "nums" };
-      const newWords = generateWithOptions(count, lang, opts);
+      const newDur = vm === "words" ? 25 : 30;
+      if (vm !== "quotes") setDuration(newDur);
+      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(vm, vm === "words" ? newDur : duration, lang, generateWithOptions)
       setWords(newWords);
+      setQuoteAuthor(qa);
       setView("typing");
       setIsPaused(false);
       engine.reset(newWords);
     },
-    [engine, lang, generateWithOptions],
+    [engine, lang, duration, generateWithOptions],
   );
 
   const handleDurationChange = useCallback(
     (newDur: number) => {
       setDuration(newDur);
-      const count = mode === "time" ? TIME_WORD_BUFFER : newDur;
-      const newWords = generateWithOptions(count, lang);
+      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(visualMode, newDur, lang, generateWithOptions)
       setWords(newWords);
+      setQuoteAuthor(qa);
       setView("typing");
       setIsPaused(false);
       engine.reset(newWords);
     },
-    [mode, lang, engine, generateWithOptions],
+    [visualMode, lang, engine, generateWithOptions],
   );
 
   const handleLangChange = useCallback(
     (newLang: Language) => {
       setLang(newLang);
-      const count = mode === "time" ? TIME_WORD_BUFFER : duration;
-      const newWords = generateWithOptions(count, newLang);
+      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(visualMode, duration, newLang, generateWithOptions)
       setWords(newWords);
+      setQuoteAuthor(qa);
       setView("typing");
       setIsPaused(false);
       engine.reset(newWords);
     },
-    [mode, duration, engine, generateWithOptions],
+    [visualMode, duration, engine, generateWithOptions],
   );
 
   /*======================== Return ======================== */
@@ -207,6 +216,7 @@ const useApp = () => {
     isPaused,
     testResult,
     words,
+    quoteAuthor,
     engine,
     wpm,
     accuracy,

@@ -98,6 +98,7 @@ interface TypingArenaProps {
   timeDisplay: string
   mode: string
   caretStyle?: CaretStyle
+  quoteAuthor?: string
 }
 
 export function TypingArena({
@@ -109,6 +110,7 @@ export function TypingArena({
   phase,
   wpm, accuracy, timeDisplay, mode,
   caretStyle = 'line',
+  quoteAuthor,
 }: TypingArenaProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [mounted, setMounted] = useState(false)
@@ -185,6 +187,11 @@ export function TypingArena({
             lockedInputs={lockedInputs}
             caretStyle={caretStyle}
           />
+          {quoteAuthor && (
+            <div className="mt-3 font-mono text-xs text-zinc-600 italic text-right">
+              {quoteAuthor}
+            </div>
+          )}
         </div>
         {isPaused && <PauseOverlay onResume={handleResume} />}
       </div>
