@@ -1,4 +1,5 @@
 import { WpmLineChart } from './WpmLineChart'
+import { KeyboardHeatmap } from './KeyboardHeatmap'
 import type { TestResult } from '../hooks/useTypingEngine'
 import type { HistoryEntry, BestScore } from '../hooks/useStorage'
 
@@ -30,7 +31,7 @@ interface ResultsScreenProps {
 }
 
 export function ResultsScreen({ result, history, best, onRetry, onNew }: ResultsScreenProps) {
-  const { wpm, rawWpm, accuracy, consistency, errors, duration, wpmHistory, mode, terminated } = result
+  const { wpm, rawWpm, accuracy, consistency, errors, duration, wpmHistory, mode, terminated, keyErrors } = result
   const isNewBest = best?.wpm === wpm && best?.timestamp >= Date.now() - 3000
 
   return (
@@ -69,6 +70,14 @@ export function ResultsScreen({ result, history, best, onRetry, onNew }: Results
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8">
           <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-3">wpm over time</div>
           <WpmLineChart data={wpmHistory} history={history} />
+        </div>
+      )}
+
+      {/* Keyboard Heatmap */}
+      {Object.keys(keyErrors).length > 0 && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8">
+          <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-4">key errors</div>
+          <KeyboardHeatmap keyErrors={keyErrors} />
         </div>
       )}
 

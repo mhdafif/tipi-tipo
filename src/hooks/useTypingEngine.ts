@@ -18,7 +18,8 @@ export interface TestResult {
   duration: number
   wpmHistory: WpmSnapshot[]
   mode: string
-  terminated?: boolean // sudden death kill
+  terminated?: boolean
+  keyErrors: Record<string, number>
 }
 
 interface UseTypingEngineOptions {
@@ -54,7 +55,7 @@ export function useTypingEngine({
   const [correctChars, setCorrectChars] = useState(0)
   const [totalTypedChars, setTotalTypedChars] = useState(0)
   const [lockedInputs, setLockedInputs] = useState<Record<number, string>>({})
-
+  const [keyErrors, setKeyErrors] = useState<Record<string, number>>({})
   const reset = useCallback((newWords: string[]) => {
     setWordStates(newWords.map((_, i) => (i === 0 ? 'active' : 'pending')))
     setCurrentInput('')
@@ -64,6 +65,7 @@ export function useTypingEngine({
     setCorrectChars(0)
     setTotalTypedChars(0)
     setLockedInputs({})
+    setKeyErrors({})
   }, [])
 
   const endTest = useCallback(
@@ -82,9 +84,10 @@ export function useTypingEngine({
         wpmHistory,
         mode,
         terminated,
+        keyErrors,
       })
     },
-    [getElapsed, correctChars, totalTypedChars, wpmHistory, wordStates, onTestEnd, mode],
+    [getElapsed, correctChars, totalTypedChars, wpmHistory, wordStates, onTestEnd, mode, keyErrors],
   )
 
   const recordWpmSnapshot = useCallback(() => {
@@ -168,6 +171,9 @@ export function useTypingEngine({
         const nextPos = currentInput.length
         if (nextPos < expected.length && key === expected[nextPos]) {
           onCorrectChar?.()
+        } else {
+          // Track wrong key for heatmap
+          setKeyErrors(prev => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }))
         }
         setCurrentInput(prev => prev + key)
       }
@@ -184,6 +190,7 @@ export function useTypingEngine({
     wpmHistory,
     correctChars,
     totalTypedChars,
+    keyErrors,
     handleKeyDown,
     recordWpmSnapshot,
     endTest,
