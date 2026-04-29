@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react'
 import type { TestResult } from './useTypingEngine'
 
+export type CaretStyle = 'line' | 'underline'
+
 export interface HistoryEntry {
   id: number
   wpm: number
@@ -22,6 +24,7 @@ export interface BestScore {
 
 const HISTORY_KEY = 'cybertype_history'
 const BEST_KEY = 'cybertype_best'
+const CARET_KEY = 'cybertype_caret'
 const MAX_HISTORY = 5
 
 function loadHistory(): HistoryEntry[] {
@@ -41,9 +44,16 @@ function loadBest(): BestScore | null {
   }
 }
 
+function loadCaretStyle(): CaretStyle {
+  const raw = localStorage.getItem(CARET_KEY)
+  if (raw === 'underline') return raw
+  return 'line'
+}
+
 export function useStorage() {
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
   const [best, setBest] = useState<BestScore | null>(loadBest)
+  const [caretStyle, setCaretStyleState] = useState<CaretStyle>(loadCaretStyle)
 
   const saveResult = useCallback((result: TestResult, lang: string) => {
     const entry: HistoryEntry = {
@@ -81,5 +91,10 @@ export function useStorage() {
     })
   }, [])
 
-  return { history, best, saveResult }
+  const setCaretStyle = useCallback((style: CaretStyle) => {
+    localStorage.setItem(CARET_KEY, style)
+    setCaretStyleState(style)
+  }, [])
+
+  return { history, best, saveResult, caretStyle, setCaretStyle }
 }

@@ -30,11 +30,18 @@ interface ResultsScreenProps {
 }
 
 export function ResultsScreen({ result, history, best, onRetry, onNew }: ResultsScreenProps) {
-  const { wpm, rawWpm, accuracy, errors, duration, wpmHistory, mode } = result
+  const { wpm, rawWpm, accuracy, consistency, errors, duration, wpmHistory, mode, terminated } = result
   const isNewBest = best?.wpm === wpm && best?.timestamp >= Date.now() - 3000
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4 py-10">
+      {/* Terminated banner */}
+      {terminated && (
+        <div className="mb-6 px-4 py-3 rounded-lg border border-red-800 bg-red-950/30 font-mono text-sm text-red-400 uppercase tracking-widest">
+          ☠ terminated — sudden death
+        </div>
+      )}
+
       {/* Primary WPM */}
       <div className="mb-8 flex items-end gap-4">
         <div>
@@ -49,8 +56,9 @@ export function ResultsScreen({ result, history, best, onRetry, onNew }: Results
       </div>
 
       {/* Secondary stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
         <StatCard label="accuracy" value={`${accuracy}%`} />
+        <StatCard label="consistency" value={`${consistency}%`} valueClass="text-blue-400" />
         <StatCard label="errors" value={errors} valueClass="text-red-400" />
         <StatCard label="raw wpm" value={rawWpm} />
         <StatCard label={mode === 'time' ? 'duration' : 'time'} value={`${duration}s`} />
@@ -60,7 +68,7 @@ export function ResultsScreen({ result, history, best, onRetry, onNew }: Results
       {wpmHistory.length > 1 && (
         <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8">
           <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-3">wpm over time</div>
-          <WpmLineChart data={wpmHistory} />
+          <WpmLineChart data={wpmHistory} history={history} />
         </div>
       )}
 

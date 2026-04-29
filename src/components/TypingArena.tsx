@@ -3,6 +3,7 @@ import { WordDisplay } from './WordDisplay'
 import { PauseOverlay } from './PauseOverlay'
 import { LiveStats } from './TestHUD'
 import type { WordState, Phase } from '../hooks/useTypingEngine'
+import type { CaretStyle } from '../hooks/useStorage'
 
 function IconShuffle() {
   return (
@@ -53,13 +54,13 @@ interface ShortcutHintsProps {
 }
 
 function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }: ShortcutHintsProps) {
-  const base = 'transition-opacity duration-300'
+  const base = 'transition-opacity duration-300 absolute -translate-x-1/2 left-1/2'
   const opacity = visible ? 'opacity-100' : 'opacity-0'
 
   if (phase === 'idle') {
     return (
       <div className={`flex justify-center mt-5 ${base} ${opacity}`}>
-        <IconBtn onClick={onReshuffle} icon={<IconShuffle />} label="reshuffle words (tab)" />
+        <IconBtn onClick={onReshuffle} icon={<IconShuffle />} label="reshuffle words (esc)" />
       </div>
     )
   }
@@ -74,11 +75,7 @@ function ShortcutHints({ phase, isPaused, onReshuffle, onRestart, visible }: Sho
   }
 
   if (phase === 'running') {
-    return (
-      <div className={`flex justify-center mt-5 ${base} ${opacity}`}>
-        <IconBtn onClick={onRestart} icon={<IconRestart />} label="restart test (tab)" />
-      </div>
-    )
+    return null
   }
 
   return null
@@ -100,6 +97,7 @@ interface TypingArenaProps {
   accuracy: number
   timeDisplay: string
   mode: string
+  caretStyle?: CaretStyle
 }
 
 export function TypingArena({
@@ -110,6 +108,7 @@ export function TypingArena({
   onNew,
   phase,
   wpm, accuracy, timeDisplay, mode,
+  caretStyle = 'line',
 }: TypingArenaProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [mounted, setMounted] = useState(false)
@@ -136,7 +135,10 @@ export function TypingArena({
   const handleKeyDownWrapper = (e: React.KeyboardEvent) => {
     if (e.key === 'Tab') {
       e.preventDefault()
-      onTabReset()
+      // Tab only restarts when paused — prevents accidental restart during idle/active typing
+      if (isPaused) {
+        onTabReset()
+      }
       return
     }
     if (e.key === 'Escape') {
@@ -154,7 +156,7 @@ export function TypingArena({
   return (
     <div className="w-full max-w-3xl mx-auto px-4">
       <div
-        className="relative cursor-text pt-10"
+        className="relative cursor-text pt-9"
         onClick={handleArenaClick}
       >
         <LiveStats
@@ -170,7 +172,7 @@ export function TypingArena({
           className="absolute opacity-0 w-0 h-0 pointer-events-none"
           onKeyDown={handleKeyDownWrapper}
           onChange={() => {}}
-          onBlur={() => { if (!isPaused) inputRef.current?.focus() }}
+          onBlur={() => { if (!isPaused && !document.querySelector('[data-modal]')) inputRef.current?.focus() }}
           value={currentInput}
           aria-label="typing input"
         />
@@ -181,6 +183,7 @@ export function TypingArena({
             currentInput={currentInput}
             currentIndex={currentIndex}
             lockedInputs={lockedInputs}
+            caretStyle={caretStyle}
           />
         </div>
         {isPaused && <PauseOverlay onResume={handleResume} />}

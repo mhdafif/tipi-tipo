@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { calcStats } from '../utils/calcStats'
+import { calcStats, calcConsistency } from '../utils/calcStats'
 
 export type WordState = 'pending' | 'active' | 'locked-correct' | 'locked-error'
 export type Phase = 'idle' | 'running' | 'finished'
@@ -13,10 +13,12 @@ export interface TestResult {
   wpm: number
   rawWpm: number
   accuracy: number
+  consistency: number
   errors: number
   duration: number
   wpmHistory: WpmSnapshot[]
   mode: string
+  terminated?: boolean // sudden death kill
 }
 
 interface UseTypingEngineOptions {
@@ -25,7 +27,10 @@ interface UseTypingEngineOptions {
   isPaused: boolean
   getElapsed: () => number
   duration: number
+  suddenDeath: boolean
   onTestEnd: (result: TestResult) => void
+  onCorrectChar?: () => void
+  onWordError?: () => void
 }
 
 export function useTypingEngine({
@@ -34,7 +39,10 @@ export function useTypingEngine({
   isPaused,
   getElapsed,
   duration: _duration,
+  suddenDeath,
   onTestEnd,
+  onCorrectChar,
+  onWordError,
 }: UseTypingEngineOptions) {
   const [wordStates, setWordStates] = useState<WordState[]>(() =>
     words.map((_, i) => (i === 0 ? 'active' : 'pending')),
@@ -58,20 +66,26 @@ export function useTypingEngine({
     setLockedInputs({})
   }, [])
 
-  const endTest = useCallback(() => {
-    setPhase('finished')
-    const currentElapsed = getElapsed()
-    const { wpm, rawWpm, accuracy } = calcStats(correctChars, totalTypedChars, currentElapsed || 1)
-    onTestEnd({
-      wpm,
-      rawWpm,
-      accuracy,
-      errors: wordStates.filter(s => s === 'locked-error').length,
-      duration: currentElapsed,
-      wpmHistory,
-      mode,
-    })
-  }, [getElapsed, correctChars, totalTypedChars, wpmHistory, wordStates, onTestEnd, mode])
+  const endTest = useCallback(
+    (terminated = false) => {
+      setPhase('finished')
+      const currentElapsed = getElapsed()
+      const { wpm, rawWpm, accuracy } = calcStats(correctChars, totalTypedChars, currentElapsed || 1)
+      const consistency = calcConsistency(wpmHistory.map(s => s.wpm))
+      onTestEnd({
+        wpm,
+        rawWpm,
+        accuracy,
+        consistency,
+        errors: wordStates.filter(s => s === 'locked-error').length,
+        duration: currentElapsed,
+        wpmHistory,
+        mode,
+        terminated,
+      })
+    },
+    [getElapsed, correctChars, totalTypedChars, wpmHistory, wordStates, onTestEnd, mode],
+  )
 
   const recordWpmSnapshot = useCallback(() => {
     if (phase !== 'running') return
@@ -111,17 +125,27 @@ export function useTypingEngine({
         const newStates = [...wordStates] as WordState[]
         newStates[currentIndex] = isCorrect ? 'locked-correct' : 'locked-error'
 
+        if (!isCorrect) onWordError?.()
+
         const typed = currentInput.length
         const correct = isCorrect ? expected.length : 0
         setTotalTypedChars(prev => prev + typed)
         setCorrectChars(prev => prev + correct)
         setLockedInputs(prev => ({ ...prev, [currentIndex]: currentInput }))
 
+        // Sudden death: end test immediately on any error
+        if (!isCorrect && suddenDeath) {
+          setWordStates(newStates)
+          setCurrentInput('')
+          endTest(true)
+          return
+        }
+
         const isLast = currentIndex === words.length - 1
         if (isLast && mode === 'words') {
           setWordStates(newStates)
           setCurrentInput('')
-          endTest()
+          endTest(false)
           return
         }
 
@@ -139,10 +163,16 @@ export function useTypingEngine({
       }
 
       if (key.length === 1) {
+        // Fire correct-char sound if the typed char matches the expected char
+        const expected = words[currentIndex]
+        const nextPos = currentInput.length
+        if (nextPos < expected.length && key === expected[nextPos]) {
+          onCorrectChar?.()
+        }
         setCurrentInput(prev => prev + key)
       }
     },
-    [isPaused, phase, words, currentIndex, currentInput, wordStates, mode, endTest, reset],
+    [isPaused, phase, words, currentIndex, currentInput, wordStates, mode, suddenDeath, endTest, reset, onCorrectChar, onWordError],
   )
 
   return {

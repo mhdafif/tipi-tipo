@@ -19,3 +19,17 @@ export function calcStats(
       : Math.round((correctChars / totalTypedChars) * 100)
   return { wpm, rawWpm, accuracy }
 }
+
+/**
+ * Consistency score: how steady WPM was throughout the test.
+ * Returns 0–100 where 100 = perfectly even pace.
+ * Uses coefficient of variation: 100 - (stdDev / mean) * 100, clamped to [0, 100].
+ */
+export function calcConsistency(wpmSnapshots: number[]): number {
+  if (wpmSnapshots.length < 2) return 100
+  const mean = wpmSnapshots.reduce((s, v) => s + v, 0) / wpmSnapshots.length
+  if (mean === 0) return 100
+  const variance = wpmSnapshots.reduce((s, v) => s + (v - mean) ** 2, 0) / wpmSnapshots.length
+  const stdDev = Math.sqrt(variance)
+  return Math.max(0, Math.round(100 - (stdDev / mean) * 100))
+}

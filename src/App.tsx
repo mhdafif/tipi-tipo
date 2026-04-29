@@ -8,6 +8,7 @@ import useApp from './useApp'
 export default function App() {
   const {
     view,
+    visualMode,
     mode,
     duration,
     lang,
@@ -21,30 +22,42 @@ export default function App() {
     timeDisplay,
     history,
     best,
+    suddenDeath,
     handleRetry,
     handleNew,
-    handleModeChange,
+    handleVisualModeChange,
     handleDurationChange,
     handleLangChange,
+    toggleSuddenDeath,
     isDrawerOpen,
     setIsDrawerOpen,
+    caretStyle,
+    setCaretStyle,
+    muted,
+    toggleMute,
   } = useApp()
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-300 hud-grid flex flex-col">
       <Header
-        mode={mode}
+        visualMode={visualMode}
         duration={duration}
         lang={lang}
-        onModeChange={handleModeChange}
+        caretStyle={caretStyle}
+        onVisualModeChange={handleVisualModeChange}
         onDurationChange={handleDurationChange}
         onLangChange={handleLangChange}
+        onCaretStyleChange={setCaretStyle}
         disabled={engine.phase === 'running'}
         phase={engine.phase}
         isPaused={isPaused}
-        onToggleDrawer={() => setIsDrawerOpen(o => !o)}
+        onToggleStatsDrawer={() => setIsDrawerOpen(o => !o)}
+        suddenDeath={suddenDeath}
+        onToggleSuddenDeath={toggleSuddenDeath}
+        muted={muted}
+        onToggleMute={toggleMute}
       />
-      <main className="flex-1 flex flex-col justify-center py-8">
+      <main className="flex-1 flex flex-col justify-center">
         {view === 'typing' ? (
           <TypingArena
             words={words}
@@ -62,6 +75,7 @@ export default function App() {
             accuracy={accuracy}
             timeDisplay={timeDisplay}
             mode={mode}
+            caretStyle={caretStyle}
           />
         ) : (
           testResult && (
@@ -81,6 +95,8 @@ export default function App() {
         onClose={() => setIsDrawerOpen(false)}
         history={history}
         best={best}
+        muted={muted}
+        onToggleMute={toggleMute}
       />
     </div>
   )

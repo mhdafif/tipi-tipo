@@ -1,19 +1,23 @@
 import { useRef, useEffect, useState, memo } from 'react'
 import { Caret } from './Caret'
 import type { WordState } from '../hooks/useTypingEngine'
+import type { CaretStyle } from '../hooks/useStorage'
 
 interface ActiveWordProps {
   word: string
   currentInput: string
+  caretStyle: CaretStyle
 }
 
-function ActiveWord({ word, currentInput }: ActiveWordProps) {
+function ActiveWord({ word, currentInput, caretStyle }: ActiveWordProps) {
   const chars = word.split('')
   const caretPos = currentInput.length
+  const atEnd = caretPos >= chars.length
   const nodes: React.ReactNode[] = []
 
   for (let ci = 0; ci < chars.length; ci++) {
-    if (ci === caretPos) nodes.push(<Caret key="caret" />)
+    const isAtCaret = ci === caretPos
+
     if (ci < caretPos) {
       const isCorrect = currentInput[ci] === chars[ci]
       nodes.push(
@@ -22,6 +26,7 @@ function ActiveWord({ word, currentInput }: ActiveWordProps) {
         </span>,
       )
     } else {
+      if (isAtCaret) nodes.push(<Caret key="caret" style={caretStyle} />)
       nodes.push(<span key={ci} className="text-zinc-600">{chars[ci]}</span>)
     }
   }
@@ -30,7 +35,7 @@ function ActiveWord({ word, currentInput }: ActiveWordProps) {
     nodes.push(<span key={`ov-${ci}`} className="text-red-400">{currentInput[ci]}</span>)
   }
 
-  if (caretPos >= chars.length) nodes.push(<Caret key="caret" />)
+  if (atEnd) nodes.push(<Caret key="caret" style={caretStyle} />)
 
   return <>{nodes}</>
 }
@@ -82,9 +87,10 @@ interface WordDisplayProps {
   currentInput: string
   currentIndex: number
   lockedInputs: Record<number, string>
+  caretStyle?: CaretStyle
 }
 
-export function WordDisplay({ words, wordStates, currentInput, currentIndex, lockedInputs }: WordDisplayProps) {
+export function WordDisplay({ words, wordStates, currentInput, currentIndex, lockedInputs, caretStyle = 'line' }: WordDisplayProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([])
   const lineHeightRef = useRef<number | null>(null)
@@ -136,7 +142,7 @@ export function WordDisplay({ words, wordStates, currentInput, currentIndex, loc
 
           let content: React.ReactNode
           if (isActive) {
-            content = <ActiveWord word={word} currentInput={currentInput} />
+            content = <ActiveWord word={word} currentInput={currentInput} caretStyle={caretStyle} />
           } else if (isLockedError) {
             content = <LockedErrorWord word={word} typed={lockedInputs[wi] ?? ''} />
           } else {
