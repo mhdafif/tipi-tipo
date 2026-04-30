@@ -97,7 +97,7 @@ interface KeyboardHeatmapProps {
 export function KeyboardHeatmap({ keyErrors }: KeyboardHeatmapProps) {
   return (
     <div
-      className="inline-flex flex-col gap-1.5 p-3 rounded-xl"
+      className="inline-flex flex-col gap-1.5 p-3 rounded-xl mx-auto"
       style={{ background: '#18181b', border: '1px solid #27272a' }}
     >
       {ROWS.map((row, rowIdx) => (

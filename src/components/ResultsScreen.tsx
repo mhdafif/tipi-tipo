@@ -75,8 +75,8 @@ export function ResultsScreen({ result, history, best, onRetry, onNew }: Results
 
       {/* Keyboard Heatmap */}
       {Object.keys(keyErrors).length > 0 && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8">
-          <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-4">key errors</div>
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8 flex flex-col items-center">
+          <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-4 self-start">key errors</div>
           <KeyboardHeatmap keyErrors={keyErrors} />
         </div>
       )}
