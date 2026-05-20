@@ -1,14 +1,15 @@
-import { useState, useCallback, useEffect, useRef } from "react";
-import { useTypingEngine, type TestResult } from "./hooks/useTypingEngine";
-import { useTimer } from "./hooks/useTimer";
-import { useStorage } from "./hooks/useStorage";
-import { usePunctuation } from "./hooks/usePunctuation";
-import { useSuddenDeath } from "./hooks/useSuddenDeath";
-import { useSound } from "./hooks/useSound";
-import { generateWords, type Language } from "./utils/generateWords";
-import { getRandomQuote, quoteToWords } from "./utils/quotes";
-import { calcStats } from "./utils/calcStats";
+import { useCallback, useEffect, useRef, useState } from "react";
+
 import type { VisualMode } from "./components/Header";
+import { usePunctuation } from "./hooks/usePunctuation";
+import { useSound } from "./hooks/useSound";
+import { useStorage } from "./hooks/useStorage";
+import { useSuddenDeath } from "./hooks/useSuddenDeath";
+import { useTimer } from "./hooks/useTimer";
+import { type TestResult, useTypingEngine } from "./hooks/useTypingEngine";
+import { calcStats } from "./utils/calcStats";
+import { type Language, generateWords } from "./utils/generateWords";
+import { getRandomQuote, quoteToWords } from "./utils/quotes";
 
 const TIME_WORD_BUFFER = 200;
 
@@ -19,14 +20,23 @@ function visualModeToMode(vm: VisualMode): Mode {
   return vm === "words" || vm === "quotes" ? "words" : "time";
 }
 
-function generateWordsForMode(vm: VisualMode, duration: number, lang: Language, generateWithOptions: (count: number, lang: Language, opts?: { punct?: boolean; nums?: boolean }) => string[]): { words: string[]; quoteAuthor?: string } {
+function generateWordsForMode(
+  vm: VisualMode,
+  duration: number,
+  lang: Language,
+  generateWithOptions: (
+    count: number,
+    lang: Language,
+    opts?: { punct?: boolean; nums?: boolean }
+  ) => string[]
+): { words: string[]; quoteAuthor?: string } {
   if (vm === "quotes") {
-    const quote = getRandomQuote(lang)
-    return { words: quoteToWords(quote), quoteAuthor: `— ${quote.author}` }
+    const quote = getRandomQuote(lang);
+    return { words: quoteToWords(quote), quoteAuthor: `— ${quote.author}` };
   }
-  const count = (vm === "words") ? duration : TIME_WORD_BUFFER
-  const opts = { punct: vm === "punct", nums: vm === "nums" }
-  return { words: generateWithOptions(count, lang, opts) }
+  const count = vm === "words" ? duration : TIME_WORD_BUFFER;
+  const opts = { punct: vm === "punct", nums: vm === "nums" };
+  return { words: generateWithOptions(count, lang, opts) };
 }
 
 const useApp = () => {
@@ -40,7 +50,7 @@ const useApp = () => {
   const [testResult, setTestResult] = useState<TestResult | null>(null);
   const [lang, setLang] = useState<Language>("en");
   const [words, setWords] = useState<string[]>(() =>
-    generateWords(TIME_WORD_BUFFER, "en"),
+    generateWords(TIME_WORD_BUFFER, "en")
   );
   const [quoteAuthor, setQuoteAuthor] = useState<string | undefined>(undefined);
   const [resetKey, setResetKey] = useState(0);
@@ -74,7 +84,7 @@ const useApp = () => {
         setView("results");
         playComplete();
       },
-      [playComplete],
+      [playComplete]
     ),
     onCorrectChar: playClick,
     onWordError: playError,
@@ -92,7 +102,7 @@ const useApp = () => {
   const { wpm, accuracy } = calcStats(
     engine.correctChars,
     engine.totalTypedChars,
-    elapsed || 1,
+    elapsed || 1
   );
   const timeDisplay = mode === "time" ? `${remaining}s` : `${elapsed}s`;
 
@@ -148,7 +158,7 @@ const useApp = () => {
       setResetKey((k) => k + 1);
       engine.reset(newWords ?? words);
     },
-    [engine, words],
+    [engine, words]
   );
 
   const handleRetry = useCallback(() => {
@@ -157,7 +167,12 @@ const useApp = () => {
   }, [words, handleReset]);
 
   const handleNew = useCallback(() => {
-    const { words: newWords, quoteAuthor: qa } = generateWordsForMode(visualMode, duration, lang, generateWithOptions)
+    const { words: newWords, quoteAuthor: qa } = generateWordsForMode(
+      visualMode,
+      duration,
+      lang,
+      generateWithOptions
+    );
     setWords(newWords);
     setQuoteAuthor(qa);
     setView("typing");
@@ -169,40 +184,55 @@ const useApp = () => {
       setVisualMode(vm);
       const newDur = vm === "words" ? 25 : 30;
       if (vm !== "quotes") setDuration(newDur);
-      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(vm, vm === "words" ? newDur : duration, lang, generateWithOptions)
+      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(
+        vm,
+        vm === "words" ? newDur : duration,
+        lang,
+        generateWithOptions
+      );
       setWords(newWords);
       setQuoteAuthor(qa);
       setView("typing");
       setIsPaused(false);
       engine.reset(newWords);
     },
-    [engine, lang, duration, generateWithOptions],
+    [engine, lang, duration, generateWithOptions]
   );
 
   const handleDurationChange = useCallback(
     (newDur: number) => {
       setDuration(newDur);
-      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(visualMode, newDur, lang, generateWithOptions)
+      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(
+        visualMode,
+        newDur,
+        lang,
+        generateWithOptions
+      );
       setWords(newWords);
       setQuoteAuthor(qa);
       setView("typing");
       setIsPaused(false);
       engine.reset(newWords);
     },
-    [visualMode, lang, engine, generateWithOptions],
+    [visualMode, lang, engine, generateWithOptions]
   );
 
   const handleLangChange = useCallback(
     (newLang: Language) => {
       setLang(newLang);
-      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(visualMode, duration, newLang, generateWithOptions)
+      const { words: newWords, quoteAuthor: qa } = generateWordsForMode(
+        visualMode,
+        duration,
+        newLang,
+        generateWithOptions
+      );
       setWords(newWords);
       setQuoteAuthor(qa);
       setView("typing");
       setIsPaused(false);
       engine.reset(newWords);
     },
-    [visualMode, duration, engine, generateWithOptions],
+    [visualMode, duration, engine, generateWithOptions]
   );
 
   /*======================== Return ======================== */

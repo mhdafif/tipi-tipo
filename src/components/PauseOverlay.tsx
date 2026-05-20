@@ -1,19 +1,19 @@
 interface PauseOverlayProps {
-  onResume: () => void
+  onResume: () => void;
 }
 
 export function PauseOverlay({ onResume }: PauseOverlayProps) {
   return (
     <div
-      className="absolute inset-0 z-10 flex flex-col items-center justify-center cursor-pointer"
+      className="absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center"
       onClick={onResume}
     >
-      <div className="font-mono text-orange-500 text-lg font-bold tracking-widest uppercase text-glow">
+      <div className="text-glow font-mono text-lg font-bold tracking-widest text-orange-500 uppercase">
         paused
       </div>
-      <div className="font-mono text-zinc-600 text-xs mt-2">
+      <div className="mt-2 font-mono text-xs text-zinc-600">
         click or press any key to resume
       </div>
     </div>
-  )
+  );
 }

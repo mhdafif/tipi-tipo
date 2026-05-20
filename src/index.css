@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -10,7 +10,11 @@
 }
 
 .hud-grid {
-  background-image: radial-gradient(circle, rgba(234,88,12,0.05) 1px, transparent 1px);
+  background-image: radial-gradient(
+    circle,
+    rgba(234, 88, 12, 0.05) 1px,
+    transparent 1px
+  );
   background-size: 30px 30px;
 }
 .text-glow {
@@ -27,8 +31,12 @@
   animation: blink 1s infinite steps(2);
 }
 @keyframes blink {
-  0%   { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 .caret-blink {
   animation: blink 1s infinite steps(2);

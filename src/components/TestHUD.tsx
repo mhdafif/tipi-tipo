@@ -1,33 +1,63 @@
 // src/components/TestHUD.tsx
 
 interface LiveStatsProps {
-  wpm: number
-  accuracy: number
-  timeDisplay: string
-  mode: string
-  isPaused: boolean
-  visible: boolean
+  wpm: number;
+  accuracy: number;
+  timeDisplay: string;
+  mode: string;
+  isPaused: boolean;
+  visible: boolean;
 }
 
-export function LiveStats({ wpm, accuracy, timeDisplay, mode, isPaused, visible }: LiveStatsProps) {
+export function LiveStats({
+  wpm,
+  accuracy,
+  timeDisplay,
+  mode,
+  isPaused,
+  visible,
+}: LiveStatsProps) {
   return (
-    <div className={`absolute -top-9 left-0 flex items-center gap-8 px-1 font-mono text-sm transition-opacity duration-200 ${
-      visible ? (isPaused ? 'opacity-20' : 'opacity-100') : 'opacity-0 pointer-events-none'
-    }`}>
+    <div
+      // className={`left-0 mb-4 flex items-center gap-8 px-1 font-mono text-sm transition-opacity duration-200 ${
+      //   visible
+      //     ? isPaused
+      //       ? "opacity-20"
+      //       : "opacity-100"
+      //     : "pointer-events-none opacity-0"
+      // }`}
+      className={`absolute -top-4 left-0 flex items-center gap-8 px-1 font-mono text-sm transition-opacity duration-200 ${
+        visible
+          ? isPaused
+            ? "opacity-20"
+            : "opacity-100"
+          : "pointer-events-none opacity-0"
+      }`}
+    >
       <div className="flex items-center">
-        <span className="text-zinc-600 text-xs uppercase tracking-widest mr-2">wpm</span>
-        <span className="text-orange-500 font-bold inline-block w-10 text-right tabular-nums">{wpm}</span>
-      </div>
-      <div className="flex items-center">
-        <span className="text-zinc-600 text-xs uppercase tracking-widest mr-2">acc</span>
-        <span className="text-zinc-300 inline-block w-10 text-right tabular-nums">{accuracy}%</span>
-      </div>
-      <div className="flex items-center">
-        <span className="text-zinc-600 text-xs uppercase tracking-widest mr-2">
-          {mode === 'time' ? 'time' : 'elapsed'}
+        <span className="mr-2 text-xs tracking-widest text-zinc-600 uppercase">
+          wpm
         </span>
-        <span className="text-zinc-400 inline-block w-10 text-right tabular-nums">{timeDisplay}</span>
+        <span className="inline-block w-10 text-right font-bold text-orange-500 tabular-nums">
+          {wpm}
+        </span>
+      </div>
+      <div className="flex items-center">
+        <span className="mr-2 text-xs tracking-widest text-zinc-600 uppercase">
+          acc
+        </span>
+        <span className="inline-block w-10 text-right text-zinc-300 tabular-nums">
+          {accuracy}%
+        </span>
+      </div>
+      <div className="flex items-center">
+        <span className="mr-2 text-xs tracking-widest text-zinc-600 uppercase">
+          {mode === "time" ? "time" : "elapsed"}
+        </span>
+        <span className="inline-block w-10 text-right text-zinc-400 tabular-nums">
+          {timeDisplay}
+        </span>
       </div>
     </div>
-  )
+  );
 }

@@ -1,9 +1,9 @@
-import { Header } from './components/Header'
-import { TypingArena } from './components/TypingArena'
-import { ResultsScreen } from './components/ResultsScreen'
-import { StatsDrawer } from './components/StatsDrawer'
-import { Footer } from './components/Footer'
-import useApp from './useApp'
+import { Footer } from "./components/Footer";
+import { Header } from "./components/Header";
+import { ResultsScreen } from "./components/ResultsScreen";
+import { StatsDrawer } from "./components/StatsDrawer";
+import { TypingArena } from "./components/TypingArena";
+import useApp from "./useApp";
 
 export default function App() {
   const {
@@ -36,10 +36,10 @@ export default function App() {
     setCaretStyle,
     muted,
     toggleMute,
-  } = useApp()
+  } = useApp();
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-300 hud-grid flex flex-col">
+    <div className="hud-grid flex min-h-screen flex-col bg-zinc-950 text-zinc-300">
       <Header
         visualMode={visualMode}
         duration={duration}
@@ -49,17 +49,17 @@ export default function App() {
         onDurationChange={handleDurationChange}
         onLangChange={handleLangChange}
         onCaretStyleChange={setCaretStyle}
-        disabled={engine.phase === 'running'}
+        disabled={engine.phase === "running"}
         phase={engine.phase}
         isPaused={isPaused}
-        onToggleStatsDrawer={() => setIsDrawerOpen(o => !o)}
+        onToggleStatsDrawer={() => setIsDrawerOpen((o) => !o)}
         suddenDeath={suddenDeath}
         onToggleSuddenDeath={toggleSuddenDeath}
         muted={muted}
         onToggleMute={toggleMute}
       />
-      <main className="flex-1 flex flex-col justify-center">
-        {view === 'typing' ? (
+      <main className="flex flex-1 flex-col justify-center">
+        {view === "typing" ? (
           <TypingArena
             words={words}
             wordStates={engine.wordStates}
@@ -101,5 +101,5 @@ export default function App() {
         onToggleMute={toggleMute}
       />
     </div>
-  )
+  );
 }

@@ -1,44 +1,74 @@
-import { WpmLineChart } from './WpmLineChart'
-import { KeyboardHeatmap } from './KeyboardHeatmap'
-import type { TestResult } from '../hooks/useTypingEngine'
-import type { HistoryEntry, BestScore } from '../hooks/useStorage'
+import type { BestScore, HistoryEntry } from "../hooks/useStorage";
+import type { TestResult } from "../hooks/useTypingEngine";
+import { KeyboardHeatmap } from "./KeyboardHeatmap";
+import { WpmLineChart } from "./WpmLineChart";
 
 interface StatCardProps {
-  label: string
-  value: string | number
-  valueClass?: string
+  label: string;
+  value: string | number;
+  valueClass?: string;
 }
 
-function StatCard({ label, value, valueClass = 'text-zinc-200' }: StatCardProps) {
+function StatCard({
+  label,
+  value,
+  valueClass = "text-zinc-200",
+}: StatCardProps) {
   return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-      <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-1">{label}</div>
-      <div className={`font-mono text-2xl font-bold ${valueClass}`}>{value}</div>
+    <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+      <div className="mb-1 font-mono text-xs tracking-widest text-zinc-600 uppercase">
+        {label}
+      </div>
+      <div className={`font-mono text-2xl font-bold ${valueClass}`}>
+        {value}
+      </div>
     </div>
-  )
+  );
 }
 
 function formatDate(ts: number) {
-  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(ts).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 interface ResultsScreenProps {
-  result: TestResult
-  history: HistoryEntry[]
-  best: BestScore | null
-  onRetry: () => void
-  onNew: () => void
+  result: TestResult;
+  history: HistoryEntry[];
+  best: BestScore | null;
+  onRetry: () => void;
+  onNew: () => void;
 }
 
-export function ResultsScreen({ result, history, best, onRetry, onNew }: ResultsScreenProps) {
-  const { wpm, rawWpm, accuracy, consistency, errors, duration, wpmHistory, mode, terminated, keyErrors } = result
-  const isNewBest = best?.wpm === wpm && best?.timestamp >= Date.now() - 3000
+export function ResultsScreen({
+  result,
+  history,
+  best,
+  onRetry,
+  onNew,
+}: ResultsScreenProps) {
+  const {
+    wpm,
+    rawWpm,
+    accuracy,
+    consistency,
+    errors,
+    duration,
+    wpmHistory,
+    mode,
+    terminated,
+    keyErrors,
+  } = result;
+  const isNewBest = best?.wpm === wpm && best?.timestamp >= Date.now() - 3000;
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 py-10">
+    <div className="mx-auto w-full max-w-3xl px-4 py-10">
       {/* Terminated banner */}
       {terminated && (
-        <div className="mb-6 px-4 py-3 rounded-lg border border-red-800 bg-red-950/30 font-mono text-sm text-red-400 uppercase tracking-widest">
+        <div className="mb-6 rounded-lg border border-red-800 bg-red-950/30 px-4 py-3 font-mono text-sm tracking-widest text-red-400 uppercase">
           ☠ terminated — sudden death
         </div>
       )}
@@ -46,67 +76,99 @@ export function ResultsScreen({ result, history, best, onRetry, onNew }: Results
       {/* Primary WPM */}
       <div className="mb-8 flex items-end gap-4">
         <div>
-          <div className="font-mono text-xs text-orange-600 uppercase tracking-widest mb-1">wpm</div>
-          <div className="font-mono text-7xl font-bold text-orange-500 text-glow leading-none">{wpm}</div>
+          <div className="mb-1 font-mono text-xs tracking-widest text-orange-600 uppercase">
+            wpm
+          </div>
+          <div className="text-glow font-mono text-7xl leading-none font-bold text-orange-500">
+            {wpm}
+          </div>
         </div>
         {isNewBest && (
-          <div className="mb-2 font-mono text-xs text-orange-400 uppercase tracking-widest animate-pulse">
+          <div className="mb-2 animate-pulse font-mono text-xs tracking-widest text-orange-400 uppercase">
             new best!
           </div>
         )}
       </div>
 
       {/* Secondary stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label="accuracy" value={`${accuracy}%`} />
-        <StatCard label="consistency" value={`${consistency}%`} valueClass="text-blue-400" />
+        <StatCard
+          label="consistency"
+          value={`${consistency}%`}
+          valueClass="text-blue-400"
+        />
         <StatCard label="errors" value={errors} valueClass="text-red-400" />
         <StatCard label="raw wpm" value={rawWpm} />
-        <StatCard label={mode === 'time' ? 'duration' : 'time'} value={`${duration}s`} />
+        <StatCard
+          label={mode === "time" ? "duration" : "time"}
+          value={`${duration}s`}
+        />
       </div>
 
       {/* WPM Chart */}
       {wpmHistory.length > 1 && (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8">
-          <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-3">wpm over time</div>
+        <div className="mb-8 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+          <div className="mb-3 font-mono text-xs tracking-widest text-zinc-600 uppercase">
+            wpm over time
+          </div>
           <WpmLineChart data={wpmHistory} history={history} />
         </div>
       )}
 
       {/* Keyboard Heatmap */}
       {Object.keys(keyErrors).length > 0 && (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 mb-8 flex flex-col items-center">
-          <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-4 self-start">key errors</div>
+        <div className="mb-8 flex flex-col items-center rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+          <div className="mb-4 self-start font-mono text-xs tracking-widest text-zinc-600 uppercase">
+            key errors
+          </div>
           <KeyboardHeatmap keyErrors={keyErrors} />
         </div>
       )}
 
       {/* Best + History */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Best score */}
         {best && (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-            <div className="font-mono text-xs text-orange-600 uppercase tracking-widest mb-3">personal best</div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono text-3xl font-bold text-orange-500">{best.wpm}</span>
-              <span className="font-mono text-xs text-zinc-600">wpm</span>
-              <span className="font-mono text-xs text-zinc-700 ml-auto">{best.accuracy}% acc</span>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+            <div className="mb-3 font-mono text-xs tracking-widest text-orange-600 uppercase">
+              personal best
             </div>
-            <div className="font-mono text-xs text-zinc-700 mt-1">{best.mode} · {best.lang.toUpperCase()} · {formatDate(best.timestamp)}</div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-3xl font-bold text-orange-500">
+                {best.wpm}
+              </span>
+              <span className="font-mono text-xs text-zinc-600">wpm</span>
+              <span className="ml-auto font-mono text-xs text-zinc-700">
+                {best.accuracy}% acc
+              </span>
+            </div>
+            <div className="mt-1 font-mono text-xs text-zinc-700">
+              {best.mode} · {best.lang.toUpperCase()} ·{" "}
+              {formatDate(best.timestamp)}
+            </div>
           </div>
         )}
 
         {/* History */}
         {history.length > 0 && (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-            <div className="font-mono text-xs text-zinc-600 uppercase tracking-widest mb-3">recent</div>
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+            <div className="mb-3 font-mono text-xs tracking-widest text-zinc-600 uppercase">
+              recent
+            </div>
             <div className="flex flex-col gap-1.5">
-              {history.map(h => (
+              {history.map((h) => (
                 <div key={h.id} className="flex items-center font-mono text-xs">
-                  <span className="text-zinc-300 w-10 tabular-nums">{h.wpm}</span>
-                  <span className="text-zinc-600 mr-3">wpm</span>
-                  <span className="text-zinc-700 w-10 tabular-nums">{h.accuracy}%</span>
-                  <span className="text-zinc-800 ml-auto">{formatDate(h.timestamp)}</span>
+                  <span className="w-10 text-zinc-300 tabular-nums">
+                    {h.wpm}
+                  </span>
+                  <span className="mr-3 text-zinc-600">wpm</span>
+                  <span className="w-10 text-zinc-700 tabular-nums">
+                    {h.accuracy}%
+                  </span>
+                  <span className="ml-auto text-zinc-800">
+                    {formatDate(h.timestamp)}
+                  </span>
                 </div>
               ))}
             </div>
@@ -118,17 +180,17 @@ export function ResultsScreen({ result, history, best, onRetry, onNew }: Results
       <div className="flex gap-3">
         <button
           onClick={onRetry}
-          className="font-mono text-sm px-6 py-2.5 bg-orange-600 hover:bg-orange-500 text-white rounded-lg transition-colors"
+          className="rounded-lg bg-orange-600 px-6 py-2.5 font-mono text-sm text-white transition-colors hover:bg-orange-500"
         >
           retry same
         </button>
         <button
           onClick={onNew}
-          className="font-mono text-sm px-6 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-colors border border-zinc-700"
+          className="rounded-lg border border-zinc-700 bg-zinc-800 px-6 py-2.5 font-mono text-sm text-zinc-300 transition-colors hover:bg-zinc-700"
         >
           new test
         </button>
       </div>
     </div>
-  )
+  );
 }

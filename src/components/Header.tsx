@@ -1,8 +1,11 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
 import { createPortal } from "react-dom";
+
 import { Drawer } from "vaul";
-import type { Language } from "../utils/generateWords";
+
 import type { CaretStyle } from "../hooks/useStorage";
+import type { Language } from "../utils/generateWords";
 
 export type VisualMode = "time" | "words" | "punct" | "nums" | "quotes";
 
@@ -166,11 +169,11 @@ function CustomDurationDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-zinc-900 border border-zinc-700 rounded-xl p-6 w-72 shadow-2xl font-mono">
-        <div className="text-xs uppercase tracking-widest text-zinc-500 mb-4">
+      <div className="w-72 rounded-xl border border-zinc-700 bg-zinc-900 p-6 font-mono shadow-2xl">
+        <div className="mb-4 text-xs tracking-widest text-zinc-500 uppercase">
           custom {label}
         </div>
-        <div className="flex items-center gap-3 mb-1">
+        <div className="mb-1 flex items-center gap-3">
           <input
             ref={inputRef}
             type="number"
@@ -179,30 +182,30 @@ function CustomDurationDialog({
             max={max}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="flex-1 bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-orange-400 text-lg font-mono text-center outline-none focus:border-orange-600 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="flex-1 [appearance:textfield] rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-center font-mono text-lg text-orange-400 transition-colors outline-none focus:border-orange-600 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
-          <span className="text-zinc-600 text-xs">{label}</span>
+          <span className="text-xs text-zinc-600">{label}</span>
         </div>
-        <div className="text-zinc-700 text-[10px] mb-5">
+        <div className="mb-5 text-[10px] text-zinc-700">
           {min}–{max} {label}
         </div>
         <div className="flex gap-2">
           <button
             onClick={commit}
-            className="flex-1 py-2 bg-orange-600 hover:bg-orange-500 text-white text-xs rounded-lg transition-colors cursor-pointer"
+            className="flex-1 cursor-pointer rounded-lg bg-orange-600 py-2 text-xs text-white transition-colors hover:bg-orange-500"
           >
             confirm
           </button>
           <button
             onClick={onClose}
-            className="flex-1 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-400 text-xs rounded-lg transition-colors cursor-pointer"
+            className="flex-1 cursor-pointer rounded-lg bg-zinc-800 py-2 text-xs text-zinc-400 transition-colors hover:bg-zinc-700"
           >
             cancel
           </button>
         </div>
       </div>
     </div>,
-    document.body,
+    document.body
   );
 }
 
@@ -265,21 +268,23 @@ export function ConfigDrawer({
     (val: number) => {
       onDurationChange(val);
     },
-    [onDurationChange],
+    [onDurationChange]
   );
 
   const handleModeChange = useCallback(
     (vm: VisualMode) => {
       onVisualModeChange(vm);
     },
-    [onVisualModeChange],
+    [onVisualModeChange]
   );
 
   return (
     <>
       <Drawer.Root
         open={isOpen}
-        onOpenChange={(open) => { if (!open) onClose() }}
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
         direction="top"
       >
         <Drawer.Portal>
@@ -288,150 +293,150 @@ export function ConfigDrawer({
             style={{ background: "rgba(0,0,0,0.4)" }}
           />
           <Drawer.Content
-            className="fixed left-0 right-0 top-0 z-50 flex justify-center outline-none"
+            className="fixed top-0 right-0 left-0 z-50 flex justify-center outline-none"
             aria-label="Config drawer"
           >
-        <div className="w-full max-w-2xl bg-zinc-950 border-b border-x border-zinc-800 rounded-b-2xl shadow-2xl px-6 pt-4 pb-6 font-mono">
-          {/* Mode tabs */}
-          <div className="mb-5">
-            <div className="text-[10px] uppercase tracking-widest text-zinc-600 mb-2">
-              Mode
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              {VISUAL_MODES.map((vm) => (
-                <button
-                  key={vm}
-                  onClick={() => handleModeChange(vm)}
-                  disabled={disabled}
-                  title={MODE_DESC[vm]}
-                  className={`px-4 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer ${
-                    visualMode === vm
-                      ? "bg-orange-600 border-orange-600 text-white"
-                      : "text-zinc-500 border-zinc-800 hover:text-zinc-300 hover:border-zinc-700"
-                  } disabled:opacity-40 disabled:cursor-not-allowed`}
-                >
-                  {vm}
-                </button>
-              ))}
-            </div>
-          </div>
+            <div className="w-full max-w-2xl rounded-b-2xl border-x border-b border-zinc-800 bg-zinc-950 px-6 pt-4 pb-6 font-mono shadow-2xl">
+              {/* Mode tabs */}
+              <div className="mb-5">
+                <div className="mb-2 text-[10px] tracking-widest text-zinc-600 uppercase">
+                  Mode
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {VISUAL_MODES.map((vm) => (
+                    <button
+                      key={vm}
+                      onClick={() => handleModeChange(vm)}
+                      disabled={disabled}
+                      title={MODE_DESC[vm]}
+                      className={`cursor-pointer rounded-lg border px-4 py-1.5 text-xs transition-colors ${
+                        visualMode === vm
+                          ? "border-orange-600 bg-orange-600 text-white"
+                          : "border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300"
+                      } disabled:cursor-not-allowed disabled:opacity-40`}
+                    >
+                      {vm}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Duration — hidden in quotes mode */}
-          {!isQuotes && (
-          <div className="mb-5">
-            <div className="text-[10px] uppercase tracking-widest text-zinc-600 mb-2">
-              {isWords ? "Words" : "Duration"}
-            </div>
-            <div className="flex gap-2 flex-wrap items-center">
-              {options.map((opt) => (
-                <button
-                  key={opt}
-                  onClick={() => handleDurationChange(opt)}
-                  disabled={disabled}
-                  className={`px-4 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer ${
-                    duration === opt
-                      ? "text-orange-500 border-orange-800 bg-orange-950/40"
-                      : "text-zinc-500 border-zinc-800 hover:text-zinc-300 hover:border-zinc-700"
-                  } disabled:opacity-40 disabled:cursor-not-allowed`}
-                >
-                  {opt}
-                </button>
-              ))}
-              <button
-                onClick={() => setCustomOpen(true)}
-                disabled={disabled}
-                className={`px-4 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer ${
-                  isCustom
-                    ? "text-orange-500 border-orange-800 bg-orange-950/40"
-                    : "text-zinc-600 border-zinc-800 hover:text-zinc-400 hover:border-zinc-700"
-                } disabled:opacity-40 disabled:cursor-not-allowed`}
-              >
-                {isCustom ? `${duration} ✎` : "…"}
-              </button>
-            </div>
-          </div>
-          )}
-
-          {/* Language */}
-          <div className="mb-5">
-            <div className="text-[10px] uppercase tracking-widest text-zinc-600 mb-2">
-              Language
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              {(["en", "id"] as Language[]).map((l) => (
-                <button
-                  key={l}
-                  onClick={() => onLangChange(l)}
-                  disabled={disabled}
-                  className={`px-4 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer ${
-                    lang === l
-                      ? "text-orange-500 border-orange-800 bg-orange-950/40"
-                      : "text-zinc-500 border-zinc-800 hover:text-zinc-300 hover:border-zinc-700"
-                  } disabled:opacity-40 disabled:cursor-not-allowed`}
-                >
-                  {LANG_NAMES[l]}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Caret style */}
-          <div className="mb-5">
-            <div className="text-[10px] uppercase tracking-widest text-zinc-600 mb-2">
-              Caret
-            </div>
-            <div className="flex gap-2">
-              {(["line", "underline"] as CaretStyle[]).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => onCaretStyleChange(s)}
-                  className={`px-4 py-1.5 text-xs rounded-lg border transition-colors cursor-pointer ${
-                    caretStyle === s
-                      ? "text-orange-500 border-orange-800 bg-orange-950/40"
-                      : "text-zinc-500 border-zinc-800 hover:text-zinc-300 hover:border-zinc-700"
-                  }`}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Sudden death */}
-          <div className="flex items-center gap-3">
-            <div className="text-[10px] uppercase tracking-widest text-zinc-600">
-              Sudden Death
-            </div>
-            <button
-              onClick={onToggleSuddenDeath}
-              disabled={disabled}
-              className={`px-3 py-1 text-xs rounded-lg border transition-colors cursor-pointer ${
-                suddenDeath
-                  ? "text-red-400 border-red-800 bg-red-950/40"
-                  : "text-zinc-600 border-zinc-800 hover:text-zinc-400"
-              } disabled:opacity-40 disabled:cursor-not-allowed`}
-            >
-              {suddenDeath ? "on" : "off"}
-            </button>
-            {/* Info tooltip */}
-            <div className="relative">
-              <button
-                onClick={() => setSdInfoOpen((o) => !o)}
-                className="text-zinc-700 hover:text-zinc-400 transition-colors cursor-pointer"
-              >
-                <IconInfo />
-              </button>
-              {sdInfoOpen && (
-                <div
-                  className="absolute left-0 bottom-full mb-2 w-56 bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-2 text-[11px] text-zinc-400 shadow-xl z-10"
-                  onMouseLeave={() => setSdInfoOpen(false)}
-                >
-                  One mistake ends the test immediately. ☠
+              {/* Duration — hidden in quotes mode */}
+              {!isQuotes && (
+                <div className="mb-5">
+                  <div className="mb-2 text-[10px] tracking-widest text-zinc-600 uppercase">
+                    {isWords ? "Words" : "Duration"}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {options.map((opt) => (
+                      <button
+                        key={opt}
+                        onClick={() => handleDurationChange(opt)}
+                        disabled={disabled}
+                        className={`cursor-pointer rounded-lg border px-4 py-1.5 text-xs transition-colors ${
+                          duration === opt
+                            ? "border-orange-800 bg-orange-950/40 text-orange-500"
+                            : "border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300"
+                        } disabled:cursor-not-allowed disabled:opacity-40`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => setCustomOpen(true)}
+                      disabled={disabled}
+                      className={`cursor-pointer rounded-lg border px-4 py-1.5 text-xs transition-colors ${
+                        isCustom
+                          ? "border-orange-800 bg-orange-950/40 text-orange-500"
+                          : "border-zinc-800 text-zinc-600 hover:border-zinc-700 hover:text-zinc-400"
+                      } disabled:cursor-not-allowed disabled:opacity-40`}
+                    >
+                      {isCustom ? `${duration} ✎` : "…"}
+                    </button>
+                  </div>
                 </div>
               )}
+
+              {/* Language */}
+              <div className="mb-5">
+                <div className="mb-2 text-[10px] tracking-widest text-zinc-600 uppercase">
+                  Language
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(["en", "id"] as Language[]).map((l) => (
+                    <button
+                      key={l}
+                      onClick={() => onLangChange(l)}
+                      disabled={disabled}
+                      className={`cursor-pointer rounded-lg border px-4 py-1.5 text-xs transition-colors ${
+                        lang === l
+                          ? "border-orange-800 bg-orange-950/40 text-orange-500"
+                          : "border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300"
+                      } disabled:cursor-not-allowed disabled:opacity-40`}
+                    >
+                      {LANG_NAMES[l]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Caret style */}
+              <div className="mb-5">
+                <div className="mb-2 text-[10px] tracking-widest text-zinc-600 uppercase">
+                  Caret
+                </div>
+                <div className="flex gap-2">
+                  {(["line", "underline"] as CaretStyle[]).map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => onCaretStyleChange(s)}
+                      className={`cursor-pointer rounded-lg border px-4 py-1.5 text-xs transition-colors ${
+                        caretStyle === s
+                          ? "border-orange-800 bg-orange-950/40 text-orange-500"
+                          : "border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sudden death */}
+              <div className="flex items-center gap-3">
+                <div className="text-[10px] tracking-widest text-zinc-600 uppercase">
+                  Sudden Death
+                </div>
+                <button
+                  onClick={onToggleSuddenDeath}
+                  disabled={disabled}
+                  className={`cursor-pointer rounded-lg border px-3 py-1 text-xs transition-colors ${
+                    suddenDeath
+                      ? "border-red-800 bg-red-950/40 text-red-400"
+                      : "border-zinc-800 text-zinc-600 hover:text-zinc-400"
+                  } disabled:cursor-not-allowed disabled:opacity-40`}
+                >
+                  {suddenDeath ? "on" : "off"}
+                </button>
+                {/* Info tooltip */}
+                <div className="relative">
+                  <button
+                    onClick={() => setSdInfoOpen((o) => !o)}
+                    className="cursor-pointer text-zinc-700 transition-colors hover:text-zinc-400"
+                  >
+                    <IconInfo />
+                  </button>
+                  {sdInfoOpen && (
+                    <div
+                      className="absolute bottom-full left-0 z-10 mb-2 w-56 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-[11px] text-zinc-400 shadow-xl"
+                      onMouseLeave={() => setSdInfoOpen(false)}
+                    >
+                      One mistake ends the test immediately. ☠
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
           </Drawer.Content>
         </Drawer.Portal>
       </Drawer.Root>
@@ -468,7 +473,7 @@ function NavBtn({
     <button
       onClick={onClick}
       title={title}
-      className={`flex items-center justify-center w-8 h-8 rounded-lg transition-colors cursor-pointer ${
+      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors ${
         active ? "text-orange-500" : "text-zinc-500 hover:text-zinc-200"
       }`}
     >
@@ -489,11 +494,12 @@ function ModeSummary({
   onClick: () => void;
 }) {
   const unit = visualMode === "words" ? "w" : "s";
-  const label = visualMode === "quotes" ? "quotes" : `${visualMode} · ${duration}${unit}`;
+  const label =
+    visualMode === "quotes" ? "quotes" : `${visualMode} · ${duration}${unit}`;
   return (
     <button
       onClick={onClick}
-      className="font-mono text-xs text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer px-3 py-1 rounded-lg border border-zinc-800 hover:border-zinc-700"
+      className="cursor-pointer rounded-lg border border-zinc-800 px-3 py-1 font-mono text-xs text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-300"
     >
       {label}
     </button>
@@ -545,15 +551,15 @@ export function Header({
   return (
     <>
       <header
-        className="flex flex-col items-center px-8 py-4 gap-3 transition-opacity duration-500 fixed -translate-x-1/2 left-1/2 top-4 z-50 pointer-events-none"
+        className="pointer-events-none fixed top-4 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-3 px-8 py-4 transition-opacity duration-500"
         style={{
           opacity: isTyping ? 0 : 1,
           pointerEvents: isTyping ? "none" : "auto",
         }}
       >
         {/* Centered pill nav */}
-        <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 shadow-lg">
-          <span className="font-mono font-bold text-orange-600 text-sm tracking-tight text-glow mr-3 px-1">
+        <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 shadow-lg">
+          <span className="text-glow mr-3 px-1 font-mono text-sm font-bold tracking-tight text-orange-600">
             CYBERTYPE
           </span>
 
